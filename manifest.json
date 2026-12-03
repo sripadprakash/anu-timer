@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Anu's Study Timer",
   "short_name": "Anu Timer",
-  "description": "Four study timers with a whiteboard and voice commands. Made by Sripad.",
+  "description": "Four study timers with a whiteboard, number keypad and alarm. Made by Sripad.",
   "lang": "en",
   "categories": [
     "education",
