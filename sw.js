@@ -1,4 +1,4 @@
-const CACHE = 'anu-timer-v2';
+const CACHE = 'anu-timer-v3';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -13,21 +13,34 @@ self.addEventListener('activate', e => {
   );
 });
 
-// Serve from cache when offline; refresh the cache in the background.
+function store(req, res) {
+  if (res && res.status === 200) {
+    const copy = res.clone();
+    caches.open(CACHE).then(c => c.put(req, copy));
+  }
+  return res;
+}
+
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
-  const cacheable = req.url.startsWith(self.location.origin) || /fonts\.(googleapis|gstatic)\.com/.test(req.url);
-  if (!cacheable) return;
+  const same = req.url.startsWith(self.location.origin);
+  const font = /fonts\.(googleapis|gstatic)\.com/.test(req.url);
+  if (!same && !font) return;
+
+  // The app page itself: newest version when online, saved copy when offline.
+  if (req.mode === 'navigate' || (same && /\/(index\.html)?$/.test(new URL(req.url).pathname))) {
+    e.respondWith(
+      fetch(req).then(res => store(req, res))
+        .catch(() => caches.match(req).then(hit => hit || caches.match('./index.html')))
+    );
+    return;
+  }
+
+  // Icons, fonts and other files: saved copy first, refreshed in the background.
   e.respondWith(
     caches.match(req).then(hit => {
-      const net = fetch(req).then(res => {
-        if (res && res.status === 200) {
-          const copy = res.clone();
-          caches.open(CACHE).then(c => c.put(req, copy));
-        }
-        return res;
-      }).catch(() => hit);
+      const net = fetch(req).then(res => store(req, res)).catch(() => hit);
       return hit || net;
     })
   );
