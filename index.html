@@ -574,8 +574,11 @@ function alarmLoop(){
 }
 
 /* ---------- timer-only screen ---------- */
-function openDesk(){if(deskOpen)return;setTimeout(carSync,0);closeSheet();setMarker(false);const ae=document.activeElement;if(ae&&ae.blur)ae.blur();deskOpen=true;RD.forEach(D=>{D.cur=[-1,-1,-1,-1]});$('#desk').hidden=false;document.body.style.overflow='hidden';ringMsg();clock();paint();wake()}
-function closeDesk(){if(!deskOpen)return;deskOpen=false;deskFocus=null;setTimeout(carSync,0);$('#desk').hidden=true;document.body.style.overflow='';lastTouch=Date.now()}
+/* back button: timer screen and time picker are history steps, so Back returns home instead of leaving the app */
+function pushView(v){try{if(history.state&&history.state.anu)history.replaceState({anu:v},'');else history.pushState({anu:v},'')}catch(e){}}
+function popView(){try{if(history.state&&history.state.anu){history.back();return true}}catch(e){}return false}
+function openDesk(){if(deskOpen)return;setTimeout(carSync,0);closeSheet(true);pushView('desk');setMarker(false);const ae=document.activeElement;if(ae&&ae.blur)ae.blur();deskOpen=true;RD.forEach(D=>{D.cur=[-1,-1,-1,-1]});$('#desk').hidden=false;document.body.style.overflow='hidden';ringMsg();clock();paint();wake()}
+function closeDesk(fromNav){if(!deskOpen)return;if(!fromNav&&popView())return;deskOpen=false;deskFocus=null;setTimeout(carSync,0);$('#desk').hidden=true;document.body.style.overflow='';lastTouch=Date.now()}
 function deskCheck(){
   if(deskOpen||sheetOpen||!S.opt.desk||!S.timers.some(t=>t.run))return;
   const ae=document.activeElement;if(ae&&ae.tagName==='INPUT')return;
@@ -596,14 +599,14 @@ function renderPad(){
   document.querySelectorAll('[data-q]').forEach(c=>{const q=c.dataset.q.padStart(4,'0'),qm=+q.slice(0,2)*60+ +q.slice(2);c.classList.toggle('on',qm===min)});
 }
 function openSheet(i){
-  closeDesk();setMarker(false);S.sel=i;
+  closeDesk(true);setMarker(false);S.sel=i;pushView('sheet');
   const t=S.timers[i];$('#sh-t').textContent='Set time for T'+(i+1);$('#sh-l').textContent=tlabel(i)||'No task written yet';
   const w=$('#sh-warn');w.hidden=!(t.run||t.ring);w.textContent='T'+(i+1)+' is '+(t.ring?'ringing':'running')+'. A new time starts it again from the beginning.';
   const sc=$('#scrim'),sh=$('#sheet');sc.hidden=false;sh.hidden=false;sheetOpen=true;
   const m0=Math.round((t.set||0)/60000);setWheel($('#wh-h'),Math.floor(m0/60),false);setWheel($('#wh-m'),m0%60,false);renderPad();
   requestAnimationFrame(()=>requestAnimationFrame(()=>{setWheel($('#wh-h'),Math.floor(m0/60),false);setWheel($('#wh-m'),m0%60,false);renderPad();sc.classList.add('open');sh.classList.add('open')}));paint();
 }
-function closeSheet(){if(!sheetOpen)return;sheetOpen=false;const sc=$('#scrim'),sh=$('#sheet');sc.classList.remove('open');sh.classList.remove('open');setTimeout(()=>{if(!sheetOpen){sc.hidden=true;sh.hidden=true}},320);lastTouch=Date.now()}
+function closeSheet(fromNav){if(!sheetOpen)return;if(!fromNav&&popView())return;sheetOpen=false;const sc=$('#scrim'),sh=$('#sheet');sc.classList.remove('open');sh.classList.remove('open');setTimeout(()=>{if(!sheetOpen){sc.hidden=true;sh.hidden=true}},320);lastTouch=Date.now()}
 function padApply(go){
   ensureAudio();
   const i=S.sel,t=S.timers[i],min=pickMin();
@@ -674,6 +677,8 @@ document.addEventListener('keydown',e=>{
 ['pointerdown','keydown','input'].forEach(ev=>document.addEventListener(ev,()=>{lastTouch=Date.now()},{passive:true,capture:true}));
 document.addEventListener('pointerdown',ensureAudio,{passive:true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){paint();wake()}carSync()});
+window.addEventListener('popstate',()=>{const v=history.state&&history.state.anu;if(deskOpen&&v!=='desk')closeDesk(true);if(sheetOpen&&v!=='sheet')closeSheet(true)});
+try{if(history.state&&history.state.anu)history.replaceState(null,'')}catch(e){}
 [['o-sound','sound'],['o-desk','desk'],['o-lock','lock'],['o-awake','awake']].forEach(([id,k])=>{const c=$('#'+id);c.checked=!!S.opt[k];c.addEventListener('change',()=>{S.opt[k]=c.checked;save();if(k==='awake')wake();updUnlock()})});
 function clock(){const c=new Date().toLocaleString('en-IN',{weekday:'short',hour:'2-digit',minute:'2-digit'});$('#clock').textContent=c;$('#dkclock').textContent=c}
 
