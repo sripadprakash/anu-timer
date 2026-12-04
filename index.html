@@ -170,6 +170,17 @@ footer b{display:block;font:700 34px/1.1 Kalam,cursive;color:var(--ink);margin:2
 .dk-msg{font:400 19px/1.3 Kalam,cursive;color:#ffb4b6;min-height:1.4em;text-align:center;margin-top:8px;overflow-wrap:anywhere}
 .dk-edit{width:100%;min-height:58px;margin-top:10px;border-radius:18px;border:1px solid #22302f;background:#0a1312;color:#d6ece8;font-weight:700;font-size:16px}
 
+@media (orientation:landscape) and (max-height:600px){
+  .desk{padding:calc(env(safe-area-inset-top) + 6px) max(16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 6px) max(16px,env(safe-area-inset-left))}
+  .dk-in{max-width:none}
+  .dk-top{display:none}
+  #dkrows.one svg{height:52vh;width:auto;max-width:100%;margin:0 auto}
+  #dkrows.one .dl{font-size:26px}
+  #dkrows.one .dr{gap:4px}
+  #dkrows:not(.one){grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none!important;grid-auto-rows:minmax(0,1fr)}
+  .dk-msg{margin-top:2px;min-height:1.2em}
+  .dk-edit{min-height:44px;margin-top:4px}
+}
 @media (prefers-reduced-motion:reduce){.edge.on{animation-duration:2.8s}.edge::before{animation:none}.row.run .colon,.dr.run .colon,.row.ring,.line.ring,.dr.ring,.btn.primary.alarm{animation:none}.row.ring,.line.ring,.dr.ring{background:rgba(229,72,77,.35)}.dk-in,.sheet,.scrim{transition:none}}
 </style>
 </head>
@@ -258,7 +269,7 @@ function defaults(){return {sel:0,hint:true,theme:{id:'pink',hex:'#ec4f9a'},time
 let S=defaults();
 try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&Array.isArray(o.timers)&&o.timers.length===N){const d=defaults();S=Object.assign(d,o);S.opt=Object.assign(defaults().opt,o.opt||{});S.timers=o.timers.map(t=>Object.assign(defT(),t));if(!Array.isArray(S.strokes))S.strokes=[];if(!(S.sel>=0&&S.sel<N))S.sel=0}}catch(e){}
 
-let saveT=0,toastT=0,actx=null,wl=null,tool='pen',cur=null,sheetOpen=false,deskOpen=false,lastTouch=Date.now();
+let deskFocus=null,saveT=0,toastT=0,actx=null,wl=null,tool='pen',cur=null,sheetOpen=false,deskOpen=false,lastTouch=Date.now();
 let RE=[],RD=[],LN=[],LI=[];const IH=60;
 function saveNow(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function save(){clearTimeout(saveT);saveT=setTimeout(saveNow,300)}
@@ -367,7 +378,8 @@ function paint(){
     LN[i].classList.toggle('sel',S.sel===i);LN[i].classList.toggle('ring',t.ring);
     if(deskOpen){const D=RD[i];setDigits(D,ds,u1,u2);D.row.classList.toggle('run',t.run);D.row.classList.toggle('ring',t.ring);D.row.classList.toggle('idle',!t.run&&!t.ring);const L=tlabel(i)||'Timer '+(i+1);if(D.lab.textContent!==L)D.lab.textContent=L;const ss=statusOf(i);if(D.st.textContent!==ss)D.st.textContent=ss}
   });
-  if(deskOpen){let act=[0,1,2,3].filter(i=>S.timers[i].run||S.timers[i].ring);if(!act.length)act=[S.sel];const box=$('#dkrows');RD.forEach((D,i)=>{const show=act.includes(i);if(D.row.hidden===show)D.row.hidden=!show});box.classList.toggle('one',act.length===1);box.style.gridTemplateRows='repeat('+act.length+',minmax(0,1fr))'}
+  if(deskOpen){const running=[0,1,2,3].filter(i=>S.timers[i].run||S.timers[i].ring);let act=deskFocus!=null?[deskFocus]:running.length?running:[S.sel];
+    if(!running.some(i=>S.timers[i].ring)){const h=act.length>1?'Tap a timer to zoom in':deskFocus!=null&&running.length>1?'Tap it again to see all running timers':'';const dm=$('#dkmsg');if(dm.textContent!==h)dm.textContent=h}const box=$('#dkrows');RD.forEach((D,i)=>{const show=act.includes(i);if(D.row.hidden===show)D.row.hidden=!show});box.classList.toggle('one',act.length===1);box.style.gridTemplateRows='repeat('+act.length+',minmax(0,1fr))'}
   const i=S.sel,t=S.timers[i],nm='T'+(i+1)+(tlabel(i)?' · '+tlabel(i):''),st=statusOf(i);
   if($('#st-name').textContent!==nm)$('#st-name').textContent=nm;
   if($('#st-text').textContent!==st)$('#st-text').textContent=st;
@@ -431,7 +443,7 @@ function alarmLoop(){
 
 /* ---------- timer-only screen ---------- */
 function openDesk(){if(deskOpen)return;closeSheet();setMarker(false);const ae=document.activeElement;if(ae&&ae.blur)ae.blur();deskOpen=true;RD.forEach(D=>{D.cur=[-1,-1,-1,-1]});$('#desk').hidden=false;document.body.style.overflow='hidden';ringMsg();clock();paint();wake()}
-function closeDesk(){if(!deskOpen)return;deskOpen=false;$('#desk').hidden=true;document.body.style.overflow='';lastTouch=Date.now()}
+function closeDesk(){if(!deskOpen)return;deskOpen=false;deskFocus=null;$('#desk').hidden=true;document.body.style.overflow='';lastTouch=Date.now()}
 function deskCheck(){
   if(deskOpen||sheetOpen||!S.opt.desk||!S.timers.some(t=>t.run))return;
   const ae=document.activeElement;if(ae&&ae.tagName==='INPUT')return;
@@ -516,7 +528,7 @@ $('#pad-go').addEventListener('click',()=>padApply(true));
 $('#sh-x').addEventListener('click',closeSheet);
 $('#scrim').addEventListener('click',closeSheet);
 $('#dkedit').addEventListener('click',closeDesk);
-$('#dkrows').addEventListener('click',e=>{const r=e.target.closest('.dr');if(!r)return;const i=+r.dataset.i;if(S.timers[i].ring)stopRing(i)});
+$('#dkrows').addEventListener('click',e=>{const r=e.target.closest('.dr');if(!r)return;const i=+r.dataset.i;if(S.timers[i].ring){stopRing(i);return}deskFocus=deskFocus===i?null:i;paint()});
 $('#unlock').addEventListener('click',()=>{ensureAudio();keepAlive()});
 document.addEventListener('keydown',e=>{
   if(!sheetOpen)return;
