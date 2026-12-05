@@ -1,4 +1,4 @@
-const CACHE = 'anu-timer-v4';
+const CACHE = 'anu-timer-v5';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './quotes.json'];
 
 self.addEventListener('install', e => {
