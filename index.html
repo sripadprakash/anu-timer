@@ -51,7 +51,22 @@ h1{font:800 36px/1.05 var(--fui);margin:0}
 .hbtn{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--edge);background:var(--body);color:var(--acc);display:grid;place-items:center}
 
 .dev{background:var(--body);border:1px solid var(--edge);border-radius:28px;padding:12px 12px 14px;box-shadow:0 26px 40px -26px rgba(8,28,40,.5),0 2px 6px rgba(8,28,40,.08)}
-.face{display:grid;grid-template-columns:minmax(0,54fr) minmax(0,46fr);gap:10px}
+.face{display:grid;grid-template-columns:minmax(0,54fr) minmax(0,46fr);gap:10px;max-height:398px;overflow-y:auto;padding:3px;margin:-3px;scrollbar-width:thin}
+.face.up{-webkit-mask-image:linear-gradient(transparent,#000 34px);mask-image:linear-gradient(transparent,#000 34px)}
+.face.dn{-webkit-mask-image:linear-gradient(#000 calc(100% - 34px),transparent);mask-image:linear-gradient(#000 calc(100% - 34px),transparent)}
+.face.up.dn{-webkit-mask-image:linear-gradient(transparent,#000 34px,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(transparent,#000 34px,#000 calc(100% - 34px),transparent)}
+.tcount{display:flex;align-items:center;justify-content:space-between;margin:0 2px 10px 6px}
+.tc-l{font-weight:700;font-size:15px;color:var(--mute)}
+.tc-b{display:flex;gap:10px}
+.cbtn{width:44px;height:44px;border-radius:50%;border:1px solid var(--keyedge);background:var(--key);color:var(--acc);display:grid;place-items:center;padding:0}
+.cbtn svg.i{width:22px;height:22px;stroke-width:2.6}
+.cbtn:active{background:var(--soft)}
+.cbtn:disabled{opacity:.35}
+.tag.t2{font-size:8.4px;letter-spacing:-.3px}
+#dkrows.many{grid-template-columns:repeat(2,minmax(0,1fr))}
+#dkrows.many .dl{font-size:17px}#dkrows.many .dl b{font-size:13px;margin-right:5px}
+.tsub{font-weight:500;color:var(--mute);font-size:13px;margin-left:6px;text-transform:none;letter-spacing:0}
+.sw-c.same{background:linear-gradient(135deg,var(--acc) 50%,var(--key) 50%)}
 .lcd{background:linear-gradient(180deg,var(--lcd),var(--lcd2));border-radius:12px;padding:4px 6px;box-shadow:inset 0 2px 7px rgba(0,0,0,.28),0 0 0 3px var(--edge)}
 .row{height:64px;display:flex;align-items:center;border-bottom:1.5px solid color-mix(in srgb,var(--seg) 45%,transparent);border-radius:4px;cursor:pointer}
 .row:last-child,.line:last-child{border-bottom:0}
@@ -235,11 +250,12 @@ footer b{display:block;font:700 34px/1.1 var(--fhand);color:var(--ink);margin:2p
 <body>
 <div class="app">
   <header class="hi">
-    <div><h1>Hi Anu</h1><p>Your six study timers</p></div>
+    <div><h1>Hi Anu</h1><p id="hi-sub">Your six study timers</p></div>
     <div class="hr"><span class="clock" id="clock"></span><button class="hbtn" id="b-theme" type="button" aria-label="Theme colour"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-1.8 0-.5-.2-.9-.5-1.3-.3-.3-.5-.8-.5-1.2 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10" cy="7" r="1.2" fill="currentColor"/><circle cx="14.5" cy="7" r="1.2" fill="currentColor"/></svg></button></div>
   </header>
 
   <main class="dev" aria-label="Study timer">
+    <div class="tcount"><span class="tc-l" id="tc-l">6 timers</span><div class="tc-b"><button class="cbtn" id="b-minus" type="button" aria-label="Remove the last timer"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button class="cbtn" id="b-plus" type="button" aria-label="Add a timer"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div></div>
     <div class="face">
       <div class="lcd" id="lcd"></div>
       <div class="board" id="board"><div id="lines"></div><canvas id="cv" aria-label="Whiteboard drawing area"></canvas></div>
@@ -269,6 +285,8 @@ footer b{display:block;font:700 34px/1.1 var(--fhand);color:var(--ink);margin:2p
     <summary>Settings</summary>
     <div class="tlabel">Theme colour</div>
     <div class="themes" id="themes"></div>
+    <div class="tlabel">Second colour<span class="tsub">for the timer numbers</span></div>
+    <div class="themes" id="themes2"></div>
     <div class="tlabel">Font</div>
     <div class="fonts" id="fonts"></div>
     <label class="sw"><span>Alarm sound<small>Rings when any timer finishes, until you stop it</small></span><input type="checkbox" id="o-sound"></label>
@@ -334,13 +352,14 @@ footer b{display:block;font:700 34px/1.1 var(--fhand);color:var(--ink);margin:2p
 
 <script>
 {
-const KEY='anu-study-timer-v2',N=6,MAXMS=86399000;
-const IDX=Array.from({length:N},(_,i)=>i);
+const KEY='anu-study-timer-v2',MAXMS=86399000,MAXN=50;
+let N=6,IDX=[];function setN(n){N=n;IDX=Array.from({length:n},(_,i)=>i)}setN(6);
 const $=s=>document.querySelector(s);
 function defT(){return {set:0,acc:0,run:false,t0:0,label:'',ring:false,ringAt:0,beepUntil:0,rep:0}}
 function defaults(){return {sel:0,hint:true,theme:{id:'pink',hex:'#ec4f9a'},timers:IDX.map(()=>defT()),strokes:[],opt:{sound:true,awake:true,desk:true,lock:true}}}
 let S=defaults();
-try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&Array.isArray(o.timers)&&o.timers.length>=1){const d=defaults();S=Object.assign(d,o);S.opt=Object.assign(defaults().opt,o.opt||{});S.timers=IDX.map(i=>Object.assign(defT(),o.timers[i]||{}));if(!Array.isArray(S.strokes))S.strokes=[];if(!(S.sel>=0&&S.sel<N))S.sel=0}}catch(e){}
+try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&Array.isArray(o.timers)&&o.timers.length>=1){setN(Math.min(MAXN,Math.max(o.v>=3?1:6,o.timers.length)));const d=defaults();S=Object.assign(d,o);S.opt=Object.assign(defaults().opt,o.opt||{});S.timers=IDX.map(i=>Object.assign(defT(),o.timers[i]||{}));if(!Array.isArray(S.strokes))S.strokes=[];if(!(S.sel>=0&&S.sel<N))S.sel=0}}catch(e){}
+S.v=3;
 
 let deskFocus=null,saveT=0,toastT=0,actx=null,wl=null,tool='pen',cur=null,sheetOpen=false,deskOpen=false,lastTouch=Date.now();
 let RE=[],RD=[],LN=[],LI=[];const IH=60;
@@ -355,6 +374,14 @@ const ICON={play:'<svg class="i f" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/>
 const THEMES=[['pink','Pink','#ec4f9a'],['blush','Baby pink','#f4a3c4'],['lavender','Lavender','#8a6bd1'],['blue','Blue','#2f6fe0'],['teal','Teal','#12968a'],['green','Green','#3a9a5b'],['orange','Orange','#e57a2e'],['red','Red','#d63a44'],['classic','Classic',null]];
 const TVARS=['--edgec','--bg','--body','--edge','--ink','--mute','--lcd','--lcd2','--seg','--ghost','--rule','--key','--keyedge','--acc','--onacc','--soft','--dk','--dkoff','--dklab'];
 function hexToHsl(hex){const n=parseInt(hex.slice(1),16),r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let h=0,s=0;if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h*=60}return [Math.round(h),Math.round(s*100),Math.round(l*100)]}
+const LCDV=['--lcd','--lcd2','--seg','--ghost','--dk','--dkoff','--dklab'];
+function lcdVars(hex){
+  const st=document.documentElement.style,[h,s0]=hexToHsl(hex),s=Math.max(s0,6),m=Math.min(s,70);
+  const c=(sat,l,a)=>'hsl('+h+' '+Math.round(sat)+'% '+Math.round(l)+'%'+(a!=null?' / '+a:'')+')',L=(a,b)=>'light-dark('+a+','+b+')',set=(k,v)=>st.setProperty(k,v);
+  set('--lcd',L(c(m*.75,91),c(m*.6,11)));set('--lcd2',L(c(m*.75,85),c(m*.6,7)));
+  set('--seg',L(c(m*.9,24),c(Math.min(s,95),80)));set('--ghost',L(c(m*.9,24,.07),c(Math.min(s,95),80,.075)));
+  set('--dk',c(Math.min(s,95),78));set('--dkoff',c(Math.min(s,95),78,.07));set('--dklab',c(m*.5,78));
+}
 function applyTheme(){
   const st=document.documentElement.style,th=S.theme&&S.theme.hex!==undefined?S.theme:{id:'pink',hex:'#ec4f9a'};
   TVARS.forEach(v=>st.removeProperty(v));
@@ -381,6 +408,10 @@ function applyTheme(){
     set('--dk',c(Math.min(s,95),78));set('--edgec',c(Math.min(Math.max(s,70),100),62));set('--dkoff',c(Math.min(s,95),78,.07));set('--dklab',c(m*.5,78));
     meta=c(m*.6,pastel?95:93);
   }
+  const t2=S.theme2;
+  if(t2&&t2.id!=='same'){if(t2.id==='classic')LCDV.forEach(v=>st.removeProperty(v));else if(/^#[0-9a-f]{6}$/i.test(t2.hex||''))lcdVars(t2.hex)}
+  document.querySelectorAll('[data-th2]').forEach(b=>{const on=b.dataset.th2===((t2&&t2.id)||'same');b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
+  const any2=$('#th2-any');if(any2){any2.classList.toggle('on',!!t2&&t2.id==='any');any2.style.background=t2&&t2.id==='any'?t2.hex:''}
   const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.setAttribute('content',meta);
   document.querySelectorAll('[data-th]').forEach(b=>{const on=b.dataset.th===th.id;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
   const any=$('#th-any');if(any){any.classList.toggle('on',th.id==='any');any.style.background=th.id==='any'?th.hex:''}
@@ -390,6 +421,11 @@ function buildThemes(){
     '<div><label class="sw-c any" id="th-any" aria-label="Pick any colour"><input type="color" id="th-pick" value="'+(S.theme&&S.theme.id==='any'?S.theme.hex:'#ec4f9a')+'"></label><span class="tname">Any colour</span></div>';
   $('#themes').addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b)return;const t=THEMES.find(x=>x[0]===b.dataset.th);S.theme={id:t[0],hex:t[2]};applyTheme();save()});
   $('#th-pick').addEventListener('input',e=>{S.theme={id:'any',hex:e.target.value};applyTheme();save()});
+  const T2=[['same','Same',null]].concat(THEMES);
+  $('#themes2').innerHTML=T2.map(([id,n,hex])=>'<div><button type="button" class="sw-c'+(id==='same'?' same':'')+'" data-th2="'+id+'" style="'+(id==='same'?'':'background:'+(hex||'linear-gradient(135deg,#c6cfbe 50%,#23396f 50%)'))+'" aria-label="'+(id==='same'?'Same as main colour':n+' timer numbers')+'"></button><span class="tname">'+n+'</span></div>').join('')+
+    '<div><label class="sw-c any" id="th2-any" aria-label="Pick any colour for the timer numbers"><input type="color" id="th2-pick" value="'+(S.theme2&&S.theme2.id==='any'?S.theme2.hex:'#2f6fe0')+'"></label><span class="tname">Any colour</span></div>';
+  $('#themes2').addEventListener('click',e=>{const b=e.target.closest('[data-th2]');if(!b)return;const t=T2.find(x=>x[0]===b.dataset.th2);S.theme2=t[0]==='same'?null:{id:t[0],hex:t[2]};applyTheme();save()});
+  $('#th2-pick').addEventListener('input',e=>{S.theme2={id:'any',hex:e.target.value};applyTheme();save()});
 }
 
 /* ---------- fonts ---------- */
@@ -468,7 +504,7 @@ const SEG={a:hs(2+GP,18-GP,2),b:vs(18,2+GP,18-GP),c:vs(18,18+GP,34-GP),d:hs(2+GP
 const DIG=['abcdef','bc','abged','abgcd','fgbc','afgcd','afgedc','abc','abcdefg','abcdfg'];
 const pts=s=>SEG[s].map(p=>p.map(n=>+n.toFixed(2)).join(',')).join(' ');
 function rowSVG(i,vb){
-  return '<svg viewBox="'+vb+'" aria-hidden="true"><rect class="tagbg" x="0" y="1.5" width="15" height="12.5" rx="2.5"/><text class="tag" x="7.5" y="11.6" text-anchor="middle">T'+(i+1)+'</text>'+
+  return '<svg viewBox="'+vb+'" aria-hidden="true"><rect class="tagbg" x="0" y="1.5" width="'+(i>8?18.5:15)+'" height="12.5" rx="2.5"/><text class="tag'+(i>8?' t2':'')+'" x="'+(i>8?9.25:7.5)+'" y="11.6" text-anchor="middle">T'+(i+1)+'</text>'+
     [20,43,79,102].map(x=>'<g transform="translate('+x+' 5) skewX(-6)">'+'abcdefg'.split('').map(s=>'<polygon data-s="'+s+'" class="off" points="'+pts(s)+'"/>').join('')+'</g>').join('')+
     '<text class="tx u1" x="64.5" y="41">M</text><g class="colon"><circle cx="73.5" cy="16" r="2.2"/><circle cx="71.8" cy="31" r="2.2"/></g><text class="tx u2" x="124" y="41">S</text></svg>';
 }
@@ -478,21 +514,29 @@ function setDigits(R,ds,u1,u2){
   if(R.u1.textContent!==u1)R.u1.textContent=u1;
   if(R.u2.textContent!==u2)R.u2.textContent=u2;
 }
-function build(){
+const WORDS=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
+function buildRows(){
   $('#lcd').innerHTML=IDX.map(i=>'<div class="row" data-i="'+i+'" role="button" tabindex="0" aria-label="Set time for timer '+(i+1)+'">'+rowSVG(i,'0 0 134 46')+'</div>').join('');
   RE=[...document.querySelectorAll('.row')].map(refsOf);
   $('#dkrows').innerHTML=IDX.map(i=>'<div class="dr" data-i="'+i+'"><div class="dl"><b>T'+(i+1)+'</b><span></span></div>'+rowSVG(i,'18 0 116 46')+'<div class="dst"></div></div>').join('');
   RD=[...document.querySelectorAll('.dr')].map(r=>Object.assign(refsOf(r),{lab:r.querySelector('.dl span'),st:r.querySelector('.dst')}));
   $('#lines').innerHTML=IDX.map(i=>'<div class="line" data-i="'+i+'"><input id="lb'+i+'" maxlength="40" placeholder="Add task" aria-label="Task for timer '+(i+1)+'" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"><button class="tick" type="button" data-t="'+i+'" aria-pressed="false" aria-label="Mark task '+(i+1)+' as done"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 6.5"/></svg></button></div>').join('');
   LN=[...document.querySelectorAll('.line')];LI=LN.map(l=>l.querySelector('input'));
-  $('#lines').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const i=+b.dataset.t,t=S.timers[i];t.done=!t.done;save();renderTicks();
-    if(t.done){try{navigator.vibrate&&navigator.vibrate(30)}catch(x){}const named=IDX.filter(k=>S.timers[k].label.trim());if(named.length&&named.every(k=>S.timers[k].done))toast('All done for today, Anu. Well done!')}});
   LI.forEach((inp,i)=>{
     inp.value=S.timers[i].label;
     inp.addEventListener('focus',()=>{S.sel=i;paint()});
     inp.addEventListener('input',()=>{S.timers[i].label=inp.value;save()});
     inp.addEventListener('keydown',e=>{if(e.key==='Enter')inp.blur()});
   });
+  $('#tc-l').textContent=N+(N>1?' timers':' timer');
+  $('#hi-sub').textContent='Your '+(WORDS[N]||N)+' study timer'+(N>1?'s':'');
+  const mi=$('#b-minus'),pl=$('#b-plus');mi.disabled=N<=1;pl.disabled=N>=MAXN;
+  mi.setAttribute('aria-label','Remove timer '+N);pl.setAttribute('aria-label','Add timer '+(N+1));
+}
+function build(){
+  buildRows();
+  $('#lines').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const i=+b.dataset.t,t=S.timers[i];t.done=!t.done;save();renderTicks();
+    if(t.done){try{navigator.vibrate&&navigator.vibrate(30)}catch(x){}const named=IDX.filter(k=>S.timers[k].label.trim());if(named.length&&named.every(k=>S.timers[k].done))toast('All done for today, Anu. Well done!')}});
   [['#wh-h',23],['#wh-m',59]].forEach(([id,max])=>{$(id).innerHTML='<div class="wpad"></div>'+Array.from({length:max+1},(_,v)=>'<div class="wi" data-v="'+v+'">'+String(v).padStart(2,'0')+'</div>').join('')+'<div class="wpad"></div>'});
   $('#chips').innerHTML=[['5 min','5'],['10 min','10'],['25 min','25'],['45 min','45'],['1 hr','100'],['1½ hr','130'],['2 hr','200'],['3 hr','300'],['Count up','0']].map(c=>'<button class="chip" type="button" data-q="'+c[1]+'">'+c[0]+'</button>').join('');
 }
@@ -503,7 +547,36 @@ function resetAll(){
   S.timers=IDX.map(()=>defT());S.strokes=[];S.sel=0;
   try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}
   LI.forEach(inp=>{inp.value=''});redraw();renderTicks();save();paint();wake();ringMsg();
-  toast('Fresh start! All timers, tasks and ticks are cleared.',()=>{const o=JSON.parse(prev);S.timers=o.timers;S.strokes=o.strokes;S.sel=o.sel;LI.forEach((inp,i)=>{inp.value=S.timers[i].label});redraw();renderTicks();save();paint();wake()});
+  toast('Fresh start! All timers, tasks and ticks are cleared.',()=>{const o=JSON.parse(prev);changeCount(()=>{S.timers=o.timers;S.strokes=o.strokes;S.sel=o.sel;setN(S.timers.length)},true)});
+}
+function changeCount(fn,noScale){
+  const h0=board.getBoundingClientRect().height;fn();buildRows();renderTicks();
+  const h1=board.getBoundingClientRect().height;
+  if(!noScale&&h0&&h1&&Math.abs(h0-h1)>1){const k=h0/h1;S.strokes.forEach(st=>st.forEach(p=>{p[1]=Math.round(p[1]*k*1e4)/1e4}))}
+  cvSize();saveNow();paint();ringMsg();wake();updFade();
+}
+function addTimer(){
+  if(N>=MAXN){toast('That is the most timers the app can hold.');return}
+  changeCount(()=>{S.timers.push(defT());setN(S.timers.length);S.sel=N-1});
+  userAt=Date.now();setTimeout(()=>faceTo(N-1,true),40);
+  try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}
+}
+function removeTimer(){
+  if(N<=1){toast('You need at least one timer.');return}
+  const i=N-1,t=S.timers[i],keep=JSON.stringify(t),busy=t.run||t.ring||t.acc>0||t.set>0||!!t.label.trim()||!!t.done;
+  if(t.ring){try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}}
+  changeCount(()=>{S.timers.pop();setN(S.timers.length);if(S.sel>=N)S.sel=N-1;if(deskFocus!=null&&deskFocus>=N)deskFocus=null});
+  try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}
+  if(busy)toast('T'+(i+1)+(t.label.trim()?' · '+t.label.trim():'')+' removed.',()=>{if(N>=MAXN)return;changeCount(()=>{S.timers.push(JSON.parse(keep));setN(S.timers.length)})});
+}
+/* keep the running timer in view when the list is longer than the screen */
+let userAt=0,progUntil=0;
+function updFade(){const f=face,sc=f.scrollHeight>f.clientHeight+2;f.classList.toggle('up',sc&&f.scrollTop>2);f.classList.toggle('dn',sc&&f.scrollTop+f.clientHeight<f.scrollHeight-2)}
+function faceTo(i,force){const f=face;if(!RE[i]||f.scrollHeight<=f.clientHeight+2)return;const fr=f.getBoundingClientRect(),rr=RE[i].row.getBoundingClientRect();if(!force&&rr.top>=fr.top-2&&rr.bottom<=fr.bottom+2)return;progUntil=Date.now()+900;f.scrollBy({top:rr.top-fr.top-(fr.height-rr.height)/2,behavior:'smooth'})}
+function follow(){
+  if(deskOpen||sheetOpen||Date.now()-userAt<5000||board.classList.contains('draw')||LI.includes(document.activeElement))return;
+  const ring=IDX.find(i=>S.timers[i].ring),run=IDX.filter(i=>S.timers[i].run);
+  const i=ring!=null?ring:run.includes(S.sel)?S.sel:run[0];if(i!=null)faceTo(i);
 }
 
 /* ---------- timers ---------- */
@@ -531,7 +604,7 @@ function paint(){
     if(deskOpen){const D=RD[i];setDigits(D,ds,u1,u2);D.row.classList.toggle('run',t.run);D.row.classList.toggle('ring',t.ring);D.row.classList.toggle('idle',!t.run&&!t.ring);const L=tlabel(i)||'Timer '+(i+1);if(D.lab.textContent!==L)D.lab.textContent=L;const ss=statusOf(i);if(D.st.textContent!==ss)D.st.textContent=ss}
   });
   if(deskOpen){const running=IDX.filter(i=>S.timers[i].run||S.timers[i].ring);let act=deskFocus!=null?[deskFocus]:running.length?running:[S.sel];
-    if(!running.some(i=>S.timers[i].ring)){const h=act.length>1?'Tap a timer to zoom in':deskFocus!=null&&running.length>1?'Tap it again to see all running timers':'';const dm=$('#dkmsg');if(dm.textContent!==h)dm.textContent=h}const box=$('#dkrows');RD.forEach((D,i)=>{const show=act.includes(i);if(D.row.hidden===show)D.row.hidden=!show});box.classList.toggle('one',act.length===1);box.style.gridTemplateRows='repeat('+act.length+',minmax(0,1fr))'}
+    if(!running.some(i=>S.timers[i].ring)){const h=act.length>1?'Tap a timer to zoom in':deskFocus!=null&&running.length>1?'Tap it again to see all running timers':'';const dm=$('#dkmsg');if(dm.textContent!==h)dm.textContent=h}const box=$('#dkrows');RD.forEach((D,i)=>{const show=act.includes(i);if(D.row.hidden===show)D.row.hidden=!show});const many=act.length>4;box.classList.toggle('one',act.length===1);box.classList.toggle('many',many);box.style.gridTemplateRows='repeat('+(many?Math.ceil(act.length/2):act.length)+',minmax(0,1fr))'}
   const i=S.sel,t=S.timers[i],nm='T'+(i+1)+(tlabel(i)?' · '+tlabel(i):''),st=statusOf(i);
   if($('#st-name').textContent!==nm)$('#st-name').textContent=nm;
   if($('#st-text').textContent!==st)$('#st-text').textContent=st;
@@ -540,6 +613,7 @@ function paint(){
   const ringing=S.timers.some(t=>t.ring),ed=$('#edge');if(ed.classList.contains('on')!==ringing)ed.classList.toggle('on',ringing);
   carSync();
   updUnlock();
+  follow();
 }
 function startT(i){const t=S.timers[i];if(t.run)return;if(t.set>0&&el(t)>=t.set)t.acc=0;if(t.set===0&&t.acc>=MAXMS)t.acc=0;t.ring=false;t.t0=Date.now();t.run=true}
 function pauseT(i){const t=S.timers[i];if(t.run){t.acc=el(t);t.run=false}}
@@ -640,7 +714,9 @@ function padApply(go){
 }
 
 /* ---------- whiteboard drawing ---------- */
-const board=$('#board'),cv=$('#cv'),cx=cv.getContext('2d');
+const board=$('#board'),cv=$('#cv'),cx=cv.getContext('2d'),face=$('.face');
+['touchstart','touchmove','wheel'].forEach(ev=>face.addEventListener(ev,()=>{userAt=Date.now()},{passive:true}));
+face.addEventListener('scroll',()=>{if(Date.now()>progUntil)userAt=Date.now();updFade()},{passive:true});
 function pen(){const d=window.devicePixelRatio||1;cx.lineCap='round';cx.lineJoin='round';cx.strokeStyle='#1d2b52';cx.lineWidth=2.8*d}
 function drawStroke(st){const w=cv.width,h=cv.height;cx.beginPath();st.forEach((p,k)=>{if(k)cx.lineTo(p[0]*w,p[1]*h);else cx.moveTo(p[0]*w,p[1]*h)});if(st.length===1)cx.lineTo(st[0][0]*w+.5,st[0][1]*h+.5);cx.stroke()}
 function redraw(){cx.clearRect(0,0,cv.width,cv.height);pen();S.strokes.forEach(drawStroke)}
@@ -669,6 +745,8 @@ $('#b-reset').addEventListener('click',()=>{const i=S.sel,t=S.timers[i];if(t.rin
 $('#b-draw').addEventListener('click',()=>setMarker(!board.classList.contains('draw')));
 $('#b-desk').addEventListener('click',openDesk);
 $('#b-all').addEventListener('click',resetAll);
+$('#b-plus').addEventListener('click',addTimer);
+$('#b-minus').addEventListener('click',removeTimer);
 $('#mdone').addEventListener('click',()=>setMarker(false));
 $('#wipe').addEventListener('click',()=>{if(!S.strokes.length)return;S.strokes=[];redraw();save();toast('Drawing wiped')});
 document.querySelectorAll('[data-tool]').forEach(b=>b.addEventListener('click',()=>{tool=b.dataset.tool;document.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('on',x===b))}));
@@ -709,7 +787,7 @@ build();renderTicks();buildThemes();applyTheme();buildFonts();applyFont();
 const t0=Date.now(),refreshWelcome=welcome();loadQuotes().then(()=>{if(Date.now()-t0<1100)refreshWelcome();carSync()});
 $('#hint').hidden=!S.hint;
 paint();clock();ringMsg();
-new ResizeObserver(cvSize).observe(board);
+new ResizeObserver(()=>{cvSize();updFade()}).observe(board);updFade();
 setInterval(paint,250);setInterval(alarmLoop,1000);setInterval(deskCheck,1000);setInterval(deskShift,60000);setInterval(clock,15000);setInterval(wake,5000);
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!S.timers.some(t=>t.run||t.ring))location.reload()})}}catch(e){}
 }

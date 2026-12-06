@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Anu's Study Timer",
   "short_name": "Anu Timer",
-  "description": "Four study timers with a whiteboard, number keypad and alarm. Made by Sripad.",
+  "description": "Study timers with a whiteboard, tick boxes and alarm for NEET PG. Made by Sripad.",
   "lang": "en",
   "categories": [
     "education",
