@@ -472,7 +472,7 @@ function defT(){return {set:0,acc:0,run:false,t0:0,label:'',ring:false,ringAt:0,
 function defaults(){return {log:{},runs:[],rg:7,sel:0,hint:true,theme:{id:'pink',hex:'#ec4f9a'},timers:IDX.map(()=>defT()),strokes:[],opt:{sound:true,awake:true,desk:true,lock:true,cards:true,cardSec:60}}}
 let S=defaults();
 try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&Array.isArray(o.timers)&&o.timers.length>=1){setN(Math.min(MAXN,Math.max(o.v>=3?1:6,o.timers.length)));const d=defaults();S=Object.assign(d,o);S.opt=Object.assign(defaults().opt,o.opt||{});S.timers=IDX.map(i=>Object.assign(defT(),o.timers[i]||{}));if(!Array.isArray(S.strokes))S.strokes=[];if(!(S.sel>=0&&S.sel<N))S.sel=0}}catch(e){}
-S.v=3;if(!S.log||typeof S.log!=='object'||Array.isArray(S.log))S.log={};if(!Array.isArray(S.runs))S.runs=[];S.runs.forEach(r=>{const k=dayKey(r.a);(S.log[k]=S.log[k]||[]).push({i:r.i,l:r.l,a:r.a,b:r.b})});S.runs=[];
+S.v=3;if(!S.log||typeof S.log!=='object'||Array.isArray(S.log))S.log={};if(!Array.isArray(S.runs))S.runs=[];
 
 let deskSet=[],deskFocus=null,saveT=0,toastT=0,actx=null,wl=null,tool='pen',cur=null,sheetOpen=false,deskOpen=false,lastTouch=Date.now();
 let RE=[],RD=[],LN=[],LI=[];const IH=60;
@@ -1056,6 +1056,7 @@ markCardSec();
 function clock(){const c=new Date().toLocaleString('en-IN',{weekday:'short',hour:'2-digit',minute:'2-digit'});$('#clock').textContent=c;$('#dkclock').textContent=c}
 
 /* ---------- start ---------- */
+try{if(S.runs.length){S.runs.forEach(r=>{if(r&&r.a&&r.b){const k=dayKey(r.a);(S.log[k]=S.log[k]||[]).push({i:r.i,l:r.l||'',a:r.a,b:r.b})}});S.runs=[];saveNow()}}catch(e){S.runs=[]}
 build();renderTicks();buildThemes();applyTheme();buildFonts();applyFont();renderStats();
 const t0=Date.now(),refreshWelcome=welcome();loadQuotes().then(()=>{if(Date.now()-t0<1100)refreshWelcome();carSync()});
 $('#hint').hidden=!S.hint;
