@@ -222,6 +222,9 @@ footer b{display:block;font:700 34px/1.1 var(--fhand);color:var(--ink);margin:2p
 .dk-body{flex:1;display:flex;flex-direction:column;min-height:0}
 .car{touch-action:pan-y;-webkit-user-select:none;user-select:none}
 .carwrap{position:relative;margin-top:10px}
+.dk-bot{display:flex;gap:10px}.dk-bot .dk-edit{flex:1;width:auto}
+.car-eye2{display:none;flex:none;align-items:center;gap:8px;margin-top:10px;padding:0 16px;border-radius:18px;border:1px solid #22302f;background:#0a1312;color:#8fa6a9;font:700 15px var(--fui)}
+.car-eye2 svg.i{width:20px;height:20px}
 .carwrap.off{min-height:60px}
 .carwrap.off .car{display:none}
 .car-top{padding-right:40px}
@@ -299,7 +302,12 @@ footer b{display:block;font:700 34px/1.1 var(--fhand);color:var(--ink);margin:2p
 .dk-edit{width:100%;min-height:58px;margin-top:10px;border-radius:18px;border:1px solid #22302f;background:#0a1312;color:#d6ece8;font-weight:700;font-size:16px}
 
 @media (orientation:landscape) and (max-height:600px){
-  .dk-body{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px}
+  .dk-body{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;position:relative}
+  .dk-body.nocards{grid-template-columns:minmax(0,1fr)}
+  .desk.cardsoff .carwrap{display:none}
+  .desk.cardsoff .car-eye2{display:flex;margin-top:4px;min-height:44px}
+  .dk-body.nocards #dkrows.one .dr>svg{height:47vh}
+  .dk-body.nocards #dkrows.one .dl{font-size:28px}
   .carwrap{margin-top:0;align-self:center}
   .car-card{min-height:0}
   .desk{padding:calc(env(safe-area-inset-top) + 6px) max(16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 6px) max(16px,env(safe-area-inset-left))}
@@ -417,7 +425,7 @@ footer b{display:block;font:700 34px/1.1 var(--fhand);color:var(--ink);margin:2p
       </div>
     </div>
     <div class="dk-msg" id="dkmsg" aria-live="assertive"></div>
-    <button class="dk-edit" id="dkedit" type="button">Change timers</button>
+    <div class="dk-bot"><button class="dk-edit" id="dkedit" type="button">Change timers</button><button class="car-eye2" id="car-eye2" type="button" aria-label="Show study cards">Study cards<svg class="i" viewBox="0 0 24 24"><path d="M2 12c1-2.5 5-7 10-7s9 4.5 10 7c-1 2.5-5 7-10 7S3 14.5 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
   </div>
 </div>
 <div class="welcome" id="welcome" role="dialog" aria-label="Welcome">
@@ -565,6 +573,7 @@ function carStep(dir){
 function carSync(){
   const live=deskOpen&&!document.hidden&&!!QS&&S.timers.some(t=>t.run||t.ring),want=live&&S.opt.cards!==false,w=$('#carwrap'),off=S.opt.cards===false;
   if(w.hidden!==!live)w.hidden=!live;
+  const nb=!want,db=$('.dk-body'),dk=$('#desk'),co=live&&off;if(db.classList.contains('nocards')!==nb)db.classList.toggle('nocards',nb);if(dk.classList.contains('cardsoff')!==co)dk.classList.toggle('cardsoff',co);
   if(w.classList.contains('off')!==off){w.classList.toggle('off',off);const e=$('#car-eye');e.setAttribute('aria-pressed',String(!off));e.setAttribute('aria-label',off?'Show study cards':'Hide study cards')}
   if(want===carOn)return;carOn=want;
   if(want){if(carPos<0)carStep(1);else showCard(carHist[carPos])}else{clearTimeout(carT)}
@@ -998,6 +1007,7 @@ try{if(history.state&&history.state.anu)history.replaceState(null,'')}catch(e){}
 [['o-sound','sound'],['o-desk','desk'],['o-lock','lock'],['o-awake','awake'],['o-cards','cards']].forEach(([id,k])=>{const c=$('#'+id);c.checked=!!S.opt[k];c.addEventListener('change',()=>{S.opt[k]=c.checked;save();if(k==='awake')wake();if(k==='cards')carSync();updUnlock()})});
 function setCards(on){S.opt.cards=on;$('#o-cards').checked=on;save();carSync()}
 $('#car-eye').addEventListener('click',()=>{lastTouch=Date.now();setCards(S.opt.cards===false)});
+$('#car-eye2').addEventListener('click',()=>{lastTouch=Date.now();setCards(true)});
 function markCardSec(){document.querySelectorAll('[data-cs]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.cs===(S.opt.cardSec||60))))}
 $('#cardsec').addEventListener('click',e=>{const b=e.target.closest('[data-cs]');if(!b)return;S.opt.cardSec=+b.dataset.cs;save();markCardSec();if(carOn&&carPos>=0)showCard(carHist[carPos])});
 markCardSec();
