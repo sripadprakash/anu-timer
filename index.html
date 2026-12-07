@@ -220,7 +220,17 @@ footer b{display:block;font:700 34px/1.1 var(--fhand);color:var(--ink);margin:2p
 .dk-top b{font:700 22px var(--fhand);color:#8fa3b8}
 #dkrows{flex:1;display:grid;grid-template-rows:repeat(4,minmax(0,1fr));gap:8px;min-height:0}
 .dk-body{flex:1;display:flex;flex-direction:column;min-height:0}
-.car{margin-top:10px;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.car{touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.carwrap{position:relative;margin-top:10px}
+.carwrap.off{min-height:60px}
+.carwrap.off .car{display:none}
+.car-top{padding-right:40px}
+.car-eye{position:absolute;top:8px;right:8px;z-index:2;display:flex;align-items:center;justify-content:center;gap:8px;height:44px;min-width:44px;padding:0 11px;border-radius:99px;border:1px solid rgba(255,255,255,.12);background:rgba(10,14,16,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#d5e2e4;font:700 14px var(--fui);transition:transform .15s,background .2s,color .2s;-webkit-tap-highlight-color:transparent}
+.car-eye svg.i{width:20px;height:20px}
+.car-eye .ce-t,.car-eye .eye-on{display:none}
+.car-eye:active{transform:scale(.93)}
+.carwrap.off .car-eye{padding:0 13px 0 16px;color:#8fa6a9;background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.09)}
+.carwrap.off .ce-t{display:inline}.carwrap.off .eye-on{display:block}.carwrap.off .eye-off{display:none}
 .car-card{--cc:#7cc8ff;position:relative;background:linear-gradient(160deg,color-mix(in srgb,var(--cc) 17%,#0c1012),#07090a 80%);border:1px solid color-mix(in srgb,var(--cc) 38%,transparent);border-radius:22px;padding:16px 18px 20px;min-height:200px;display:flex;flex-direction:column;gap:6px;overflow:hidden;color:#e9eef0}
 .car-card.out{animation:carOut .32s ease-in forwards}.car-card.in{animation:carIn .5s cubic-bezier(.2,.8,.2,1)}
 .car-card.back.out{animation-name:carOutR}.car-card.back.in{animation-name:carInL}
@@ -228,7 +238,11 @@ footer b{display:block;font:700 34px/1.1 var(--fhand);color:var(--ink);margin:2p
 @keyframes carOutR{to{opacity:0;transform:translateX(36px)}}@keyframes carInL{from{opacity:0;transform:translateX(-36px)}}
 .car-top{display:flex;justify-content:space-between;gap:10px;align-items:center}
 .car-chip{font:800 13px/1 var(--fui);color:#0a0a0a;background:var(--cc);border-radius:99px;padding:6px 11px;white-space:nowrap}
-.car-tag{font-size:13px;color:#98a8ad;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+.car-tag{font-size:13px;color:#98a8ad;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right;flex:1;min-width:0}
+.cardsec{padding:12px 0 14px;border-bottom:1px solid var(--edge)}
+.cardsec>span{display:block;margin-bottom:10px}
+.cardsec small{display:block;font-weight:500;color:var(--mute);font-size:13px;margin-top:2px}
+.cardsec .seg{justify-content:space-between}.cardsec .seg button{flex:1}
 .car-title{font:800 21px/1.22 var(--fui);color:#fff;margin-top:6px;text-wrap:balance}
 .car-text{font:500 16.5px/1.45 var(--fui);color:#dbe3e6;overflow-wrap:anywhere}
 .car-card.quote .car-title{display:none}
@@ -286,7 +300,7 @@ footer b{display:block;font:700 34px/1.1 var(--fhand);color:var(--ink);margin:2p
 
 @media (orientation:landscape) and (max-height:600px){
   .dk-body{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px}
-  .car{margin-top:0;align-self:center}
+  .carwrap{margin-top:0;align-self:center}
   .car-card{min-height:0}
   .desk{padding:calc(env(safe-area-inset-top) + 6px) max(16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 6px) max(16px,env(safe-area-inset-left))}
   .dk-in{max-width:none}
@@ -355,6 +369,8 @@ footer b{display:block;font:700 34px/1.1 var(--fhand);color:var(--ink);margin:2p
     <div class="fonts" id="fonts"></div>
     <label class="sw"><span>Alarm sound<small>Rings when any timer finishes, until you stop it</small></span><input type="checkbox" id="o-sound"></label>
     <label class="sw"><span>Timer-only screen<small>10 seconds after you start a timer, show just the timers</small></span><input type="checkbox" id="o-desk"></label>
+    <label class="sw"><span>Study cards on timer screen<small>Quotes, PG terms and study pearls under the running timer</small></span><input type="checkbox" id="o-cards"></label>
+    <div class="cardsec"><span>Reading time for each card<small>Swipe the card any time to go to the next one</small></span><div class="seg" id="cardsec" role="group" aria-label="Reading time for each card"><button type="button" data-cs="30">30 s</button><button type="button" data-cs="60">1 min</button><button type="button" data-cs="120">2 min</button><button type="button" data-cs="180">3 min</button></div></div>
     <label class="sw"><span>Ring when phone is locked<small>Plays a silent sound in the background while a timer runs</small></span><input type="checkbox" id="o-lock"></label>
     <label class="sw"><span>Keep screen on<small>The screen never locks by itself while the app is open</small></span><input type="checkbox" id="o-awake"></label>
   </details>
@@ -387,7 +403,8 @@ footer b{display:block;font:700 34px/1.1 var(--fhand);color:var(--ink);margin:2p
     <div class="dk-top"><b>Hi Anu</b><span id="dkclock"></span></div>
     <div class="dk-body">
       <div id="dkrows"></div>
-      <div class="car" id="car" hidden>
+      <div class="carwrap" id="carwrap" hidden>
+      <div class="car" id="car">
         <div class="car-card" id="carcard" aria-live="polite">
           <div class="car-top"><span class="car-chip" id="car-chip"></span><span class="car-tag" id="car-tag"></span></div>
           <div class="car-title" id="car-title"></div>
@@ -395,6 +412,8 @@ footer b{display:block;font:700 34px/1.1 var(--fhand);color:var(--ink);margin:2p
           <div class="car-by" id="car-by"></div>
           <div class="car-bar"><i id="car-bar"></i></div>
         </div>
+      </div>
+      <button class="car-eye" id="car-eye" type="button" aria-pressed="true" aria-label="Hide study cards"><span class="ce-t">Study cards</span><svg class="i eye-off" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A9.8 9.8 0 0 1 12 5c5 0 9 4.5 10 7a13 13 0 0 1-2.6 3.6M6.6 6.6C4.4 8 2.8 10.2 2 12c1 2.5 5 7 10 7a9.6 9.6 0 0 0 4.4-1.1"/></svg><svg class="i eye-on" viewBox="0 0 24 24"><path d="M2 12c1-2.5 5-7 10-7s9 4.5 10 7c-1 2.5-5 7-10 7S3 14.5 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
       </div>
     </div>
     <div class="dk-msg" id="dkmsg" aria-live="assertive"></div>
@@ -420,7 +439,7 @@ const KEY='anu-study-timer-v2',MAXMS=86399000,MAXN=50;
 let N=6,IDX=[];function setN(n){N=n;IDX=Array.from({length:n},(_,i)=>i)}setN(6);
 const $=s=>document.querySelector(s);
 function defT(){return {set:0,acc:0,run:false,t0:0,label:'',ring:false,ringAt:0,beepUntil:0,rep:0}}
-function defaults(){return {log:{},runs:[],rg:7,sel:0,hint:true,theme:{id:'pink',hex:'#ec4f9a'},timers:IDX.map(()=>defT()),strokes:[],opt:{sound:true,awake:true,desk:true,lock:true}}}
+function defaults(){return {log:{},runs:[],rg:7,sel:0,hint:true,theme:{id:'pink',hex:'#ec4f9a'},timers:IDX.map(()=>defT()),strokes:[],opt:{sound:true,awake:true,desk:true,lock:true,cards:true,cardSec:60}}}
 let S=defaults();
 try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&Array.isArray(o.timers)&&o.timers.length>=1){setN(Math.min(MAXN,Math.max(o.v>=3?1:6,o.timers.length)));const d=defaults();S=Object.assign(d,o);S.opt=Object.assign(defaults().opt,o.opt||{});S.timers=IDX.map(i=>Object.assign(defT(),o.timers[i]||{}));if(!Array.isArray(S.strokes))S.strokes=[];if(!(S.sel>=0&&S.sel<N))S.sel=0}}catch(e){}
 S.v=3;if(!S.log||typeof S.log!=='object'||Array.isArray(S.log))S.log={};if(!Array.isArray(S.runs))S.runs=[];
@@ -530,7 +549,7 @@ function showCard(i,back){
     $('#car-title').textContent=q.h;
     $('#car-text').textContent=q.c==='q'?'“'+q.x+'”':q.x;
     $('#car-by').textContent=q.c==='q'?'— '+q.a:'';
-    const bar=$('#car-bar'),dur=Math.max(6,Math.min(30,q.d||12));bar.style.transition='none';bar.style.width='0';void bar.offsetWidth;bar.style.transition='width '+dur+'s linear';bar.style.width='100%';
+    const bar=$('#car-bar'),dur=[30,60,120,180].includes(S.opt.cardSec)?S.opt.cardSec:60;bar.style.transition='none';bar.style.width='0';void bar.offsetWidth;bar.style.transition='width '+dur+'s linear';bar.style.width='100%';
     clearTimeout(carT);carT=setTimeout(()=>carStep(1),dur*1000);
     cd.classList.remove('out');cd.classList.toggle('back',!!back);cd.classList.add('in');setTimeout(()=>cd.classList.remove('in'),520);
   };
@@ -544,8 +563,10 @@ function carStep(dir){
   const i=nextQuote();if(i==null)return;carHist.push(i);if(carHist.length>60){carHist.shift()}carPos=carHist.length-1;showCard(i);
 }
 function carSync(){
-  const want=deskOpen&&!document.hidden&&!!QS&&S.timers.some(t=>t.run||t.ring);
-  if(want===carOn)return;carOn=want;$('#car').hidden=!want;
+  const live=deskOpen&&!document.hidden&&!!QS&&S.timers.some(t=>t.run||t.ring),want=live&&S.opt.cards!==false,w=$('#carwrap'),off=S.opt.cards===false;
+  if(w.hidden!==!live)w.hidden=!live;
+  if(w.classList.contains('off')!==off){w.classList.toggle('off',off);const e=$('#car-eye');e.setAttribute('aria-pressed',String(!off));e.setAttribute('aria-label',off?'Show study cards':'Hide study cards')}
+  if(want===carOn)return;carOn=want;
   if(want){if(carPos<0)carStep(1);else showCard(carHist[carPos])}else{clearTimeout(carT)}
 }
 
@@ -974,7 +995,12 @@ document.addEventListener('pointerdown',ensureAudio,{passive:true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){paint();wake()}carSync()});
 window.addEventListener('popstate',()=>{const v=history.state&&history.state.anu;if(deskOpen&&v!=='desk')closeDesk(true);if(sheetOpen&&v!=='sheet')closeSheet(true)});
 try{if(history.state&&history.state.anu)history.replaceState(null,'')}catch(e){}
-[['o-sound','sound'],['o-desk','desk'],['o-lock','lock'],['o-awake','awake']].forEach(([id,k])=>{const c=$('#'+id);c.checked=!!S.opt[k];c.addEventListener('change',()=>{S.opt[k]=c.checked;save();if(k==='awake')wake();updUnlock()})});
+[['o-sound','sound'],['o-desk','desk'],['o-lock','lock'],['o-awake','awake'],['o-cards','cards']].forEach(([id,k])=>{const c=$('#'+id);c.checked=!!S.opt[k];c.addEventListener('change',()=>{S.opt[k]=c.checked;save();if(k==='awake')wake();if(k==='cards')carSync();updUnlock()})});
+function setCards(on){S.opt.cards=on;$('#o-cards').checked=on;save();carSync()}
+$('#car-eye').addEventListener('click',()=>{lastTouch=Date.now();setCards(S.opt.cards===false)});
+function markCardSec(){document.querySelectorAll('[data-cs]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.cs===(S.opt.cardSec||60))))}
+$('#cardsec').addEventListener('click',e=>{const b=e.target.closest('[data-cs]');if(!b)return;S.opt.cardSec=+b.dataset.cs;save();markCardSec();if(carOn&&carPos>=0)showCard(carHist[carPos])});
+markCardSec();
 function clock(){const c=new Date().toLocaleString('en-IN',{weekday:'short',hour:'2-digit',minute:'2-digit'});$('#clock').textContent=c;$('#dkclock').textContent=c}
 
 /* ---------- start ---------- */
