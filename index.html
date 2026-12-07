@@ -255,20 +255,31 @@ footer b{display:block;font:700 34px/1.1 var(--fhand);color:var(--ink);margin:2p
 .fbtn{min-height:68px;border-radius:16px;border:1px solid var(--keyedge);background:var(--key);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px}
 .fbtn b{font-size:24px;line-height:1.1}.fbtn span{font-size:13px;color:var(--mute)}
 .fbtn.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc);background:var(--soft)}
-.dr{display:flex;flex-direction:column;justify-content:center;border-radius:18px;padding:6px 10px;cursor:pointer;min-height:0;border:1px solid #0f1d1c}
+.dr{position:relative;display:flex;flex-direction:column;justify-content:center;border-radius:18px;padding:6px 10px;cursor:pointer;min-height:0;border:1px solid #0f1d1c}
+.dr .dl{padding-right:98px}
+.dctl{position:absolute;top:6px;right:8px;display:flex;gap:8px;z-index:1}
+.dbt{width:44px;height:44px;border-radius:50%;border:1px solid #22302f;background:#0a1312;color:var(--dklab,#9db3c8);display:grid;place-items:center;padding:0;font:700 15px var(--fui);-webkit-tap-highlight-color:transparent}
+.dbt svg.i{width:18px;height:18px}
+.dbt span{display:none}
+.dbt:active{background:#14211f}
+.dbt[hidden]{display:none}
+#dkrows.one .dl{padding-right:0}
+#dkrows.one .dctl{position:static;order:5;justify-content:center;gap:14px;margin-top:4px}
+#dkrows.one .dbt{width:auto;height:auto;min-height:52px;border-radius:99px;padding:0 24px;display:flex;align-items:center;gap:8px}
+#dkrows.one .dbt span{display:inline}
 .dl{font:400 22px/1.15 var(--fhand);color:var(--dklab,#9db3c8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dl b{font:800 15px var(--fui);color:#4f6f69;margin-right:8px}
-.dr svg{width:100%;flex:1;min-height:0;max-height:130px;display:block}
+.dr>svg{width:100%;flex:1;min-height:0;max-height:130px;display:block}
 #dkrows.one{grid-template-rows:minmax(0,1fr);align-content:center}
 #dkrows.one .dr{justify-content:center;gap:12px;border:0}
 #dkrows.one .dl{font-size:34px;text-align:center}
 #dkrows.one .dl b{font-size:18px}
-#dkrows.one svg{flex:none;max-height:none;height:auto;aspect-ratio:116/46}
+#dkrows.one .dr>svg{flex:none;max-height:none;height:auto;aspect-ratio:116/46}
 .dst{display:none;text-align:center;font-weight:700;font-size:17px;color:var(--dklab,#9db3c8);font-variant-numeric:tabular-nums}
 #dkrows.one .dst{display:block}
 .desk .on,.desk .tx,.desk .colon circle{fill:var(--dk,#86f5e1)}.desk .off{fill:var(--dkoff,rgba(134,245,225,.06))}
 .desk .tag,.desk .tagbg{display:none}
-.dr.idle{opacity:.42}
+.dr.idle .dl,.dr.idle>svg,.dr.idle .dst{opacity:.42}
 .dr.ring{animation:flash 1s steps(1) infinite;opacity:1}
 .dk-msg{font:400 19px/1.3 var(--fhand);color:#ffb4b6;min-height:1.4em;text-align:center;margin-top:8px;overflow-wrap:anywhere}
 .dk-edit{width:100%;min-height:58px;margin-top:10px;border-radius:18px;border:1px solid #22302f;background:#0a1312;color:#d6ece8;font-weight:700;font-size:16px}
@@ -280,7 +291,9 @@ footer b{display:block;font:700 34px/1.1 var(--fhand);color:var(--ink);margin:2p
   .desk{padding:calc(env(safe-area-inset-top) + 6px) max(16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 6px) max(16px,env(safe-area-inset-left))}
   .dk-in{max-width:none}
   .dk-top{display:none}
-  #dkrows.one svg{height:52vh;width:auto;max-width:100%;margin:0 auto}
+  #dkrows.one .dr>svg{height:44vh;width:auto;max-width:100%;margin:0 auto}
+  #dkrows.one .dbt{min-height:44px}
+  #dkrows.one .dctl{margin-top:0}
   #dkrows.one .dl{font-size:26px}
   #dkrows.one .dr{gap:4px}
   #dkrows:not(.one){grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none!important;grid-auto-rows:minmax(0,1fr)}
@@ -412,7 +425,7 @@ let S=defaults();
 try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&Array.isArray(o.timers)&&o.timers.length>=1){setN(Math.min(MAXN,Math.max(o.v>=3?1:6,o.timers.length)));const d=defaults();S=Object.assign(d,o);S.opt=Object.assign(defaults().opt,o.opt||{});S.timers=IDX.map(i=>Object.assign(defT(),o.timers[i]||{}));if(!Array.isArray(S.strokes))S.strokes=[];if(!(S.sel>=0&&S.sel<N))S.sel=0}}catch(e){}
 S.v=3;if(!S.log||typeof S.log!=='object'||Array.isArray(S.log))S.log={};if(!Array.isArray(S.runs))S.runs=[];
 
-let deskFocus=null,saveT=0,toastT=0,actx=null,wl=null,tool='pen',cur=null,sheetOpen=false,deskOpen=false,lastTouch=Date.now();
+let deskSet=[],deskFocus=null,saveT=0,toastT=0,actx=null,wl=null,tool='pen',cur=null,sheetOpen=false,deskOpen=false,lastTouch=Date.now();
 let RE=[],RD=[],LN=[],LI=[];const IH=60;
 function saveNow(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function save(){clearTimeout(saveT);saveT=setTimeout(saveNow,300)}
@@ -569,8 +582,8 @@ const WORDS=['zero','one','two','three','four','five','six','seven','eight','nin
 function buildRows(){
   $('#lcd').innerHTML=IDX.map(i=>'<div class="row" data-i="'+i+'" role="button" tabindex="0" aria-label="Set time for timer '+(i+1)+'">'+rowSVG(i,'0 0 134 46')+'</div>').join('');
   RE=[...document.querySelectorAll('.row')].map(refsOf);
-  $('#dkrows').innerHTML=IDX.map(i=>'<div class="dr" data-i="'+i+'"><div class="dl"><b>T'+(i+1)+'</b><span></span></div>'+rowSVG(i,'18 0 116 46')+'<div class="dst"></div></div>').join('');
-  RD=[...document.querySelectorAll('.dr')].map(r=>Object.assign(refsOf(r),{lab:r.querySelector('.dl span'),st:r.querySelector('.dst')}));
+  $('#dkrows').innerHTML=IDX.map(i=>'<div class="dr" data-i="'+i+'"><div class="dl"><b>T'+(i+1)+'</b><span></span></div>'+rowSVG(i,'18 0 116 46')+'<div class="dst"></div><div class="dctl"><button class="dbt" type="button" data-act="pp" data-i="'+i+'"></button><button class="dbt" type="button" data-act="stop" data-i="'+i+'"></button></div></div>').join('');
+  RD=[...document.querySelectorAll('.dr')].map(r=>Object.assign(refsOf(r),{lab:r.querySelector('.dl span'),st:r.querySelector('.dst'),pp:r.querySelector('[data-act=pp]'),sp:r.querySelector('[data-act=stop]'),cm:''}));
   $('#lines').innerHTML=IDX.map(i=>'<div class="line" data-i="'+i+'"><input id="lb'+i+'" maxlength="40" placeholder="Add task" aria-label="Task for timer '+(i+1)+'" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"><button class="tick" type="button" data-t="'+i+'" aria-pressed="false" aria-label="Mark task '+(i+1)+' as done"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 6.5"/></svg></button></div>').join('');
   LN=[...document.querySelectorAll('.line')];LI=LN.map(l=>l.querySelector('input'));
   LI.forEach((inp,i)=>{
@@ -758,9 +771,15 @@ function paint(){
     const R=RE[i];setDigits(R,ds,u1,u2);
     R.row.classList.toggle('run',t.run);R.row.classList.toggle('ring',t.ring);R.row.classList.toggle('sel',S.sel===i);
     LN[i].classList.toggle('sel',S.sel===i);LN[i].classList.toggle('ring',t.ring);
-    if(deskOpen){const D=RD[i];setDigits(D,ds,u1,u2);D.row.classList.toggle('run',t.run);D.row.classList.toggle('ring',t.ring);D.row.classList.toggle('idle',!t.run&&!t.ring);const L=tlabel(i)||'Timer '+(i+1);if(D.lab.textContent!==L)D.lab.textContent=L;const ss=statusOf(i);if(D.st.textContent!==ss)D.st.textContent=ss}
+    if(deskOpen){const D=RD[i];setDigits(D,ds,u1,u2);D.row.classList.toggle('run',t.run);D.row.classList.toggle('ring',t.ring);D.row.classList.toggle('idle',!t.run&&!t.ring);const L=tlabel(i)||'Timer '+(i+1);if(D.lab.textContent!==L)D.lab.textContent=L;const ss=statusOf(i);if(D.st.textContent!==ss)D.st.textContent=ss;
+      const cm=t.ring?'ring':t.run?'run':t.acc>0?'paused':'idle';
+      if(D.cm!==cm){D.cm=cm;const n='T'+(i+1);D.pp.hidden=cm==='ring';
+        D.pp.innerHTML=cm==='run'?ICON.pause+'<span>Pause</span>':ICON.play+'<span>'+(cm==='paused'?'Resume':'Start')+'</span>';
+        D.pp.setAttribute('aria-label',(cm==='run'?'Pause ':cm==='paused'?'Resume ':'Start ')+n);
+        D.sp.innerHTML=ICON.stop+'<span>'+(cm==='ring'?'Stop alarm':'Stop')+'</span>';D.sp.setAttribute('aria-label',(cm==='ring'?'Stop alarm for ':'Stop ')+n);
+        D.sp.hidden=cm==='idle'}}
   });
-  if(deskOpen){const running=IDX.filter(i=>S.timers[i].run||S.timers[i].ring);let act=deskFocus!=null?[deskFocus]:running.length?running:[S.sel];
+  if(deskOpen){const running=IDX.filter(i=>S.timers[i].run||S.timers[i].ring);deskSet=deskSet.filter(i=>i<N);running.forEach(i=>{if(!deskSet.includes(i))deskSet.push(i)});if(!deskSet.length)deskSet=[Math.min(S.sel,N-1)];deskSet.sort((a,b)=>a-b);let act=deskFocus!=null?[deskFocus]:deskSet;
     if(!running.some(i=>S.timers[i].ring)){const h=act.length>1?'Tap a timer to zoom in':deskFocus!=null&&running.length>1?'Tap it again to see all running timers':'';const dm=$('#dkmsg');if(dm.textContent!==h)dm.textContent=h}const box=$('#dkrows');RD.forEach((D,i)=>{const show=act.includes(i);if(D.row.hidden===show)D.row.hidden=!show});const many=act.length>4;box.classList.toggle('one',act.length===1);box.classList.toggle('many',many);box.style.gridTemplateRows='repeat('+(many?Math.ceil(act.length/2):act.length)+',minmax(0,1fr))'}
   const i=S.sel,t=S.timers[i],nm='T'+(i+1)+(tlabel(i)?' · '+tlabel(i):''),st=statusOf(i);
   if($('#st-name').textContent!==nm)$('#st-name').textContent=nm;
@@ -830,7 +849,18 @@ function alarmLoop(){
 /* back button: timer screen and time picker are history steps, so Back returns home instead of leaving the app */
 function pushView(v){try{if(history.state&&history.state.anu)history.replaceState({anu:v},'');else history.pushState({anu:v},'')}catch(e){}}
 function popView(){try{if(history.state&&history.state.anu){history.back();return true}}catch(e){}return false}
-function openDesk(){if(deskOpen)return;setTimeout(carSync,0);closeSheet(true);pushView('desk');setMarker(false);const ae=document.activeElement;if(ae&&ae.blur)ae.blur();deskOpen=true;RD.forEach(D=>{D.cur=[-1,-1,-1,-1]});$('#desk').hidden=false;document.body.style.overflow='hidden';ringMsg();clock();paint();wake()}
+function openDesk(){if(deskOpen)return;setTimeout(carSync,0);closeSheet(true);pushView('desk');setMarker(false);const ae=document.activeElement;if(ae&&ae.blur)ae.blur();deskOpen=true;deskSet=IDX.filter(i=>S.timers[i].run||S.timers[i].ring);RD.forEach(D=>{D.cur=[-1,-1,-1,-1];D.cm=''});$('#desk').hidden=false;document.body.style.overflow='hidden';ringMsg();clock();paint();wake()}
+function deskAct(i,act){
+  ensureAudio();const t=S.timers[i];if(!t)return;lastTouch=Date.now();
+  if(act==='pp'){if(t.run)pauseT(i);else startT(i);save();paint();wake();return}
+  if(t.ring){stopRing(i);return}
+  if(!t.run&&!t.acc)return;
+  const wasRun=t.run,e=el(t);logRun(i);t.run=false;t.acc=0;
+  const others=deskSet.filter(k=>k!==i&&(S.timers[k].run||S.timers[k].ring||S.timers[k].acc>0));
+  if(others.length){deskSet=deskSet.filter(k=>k!==i);if(deskFocus===i)deskFocus=null}
+  saveNow();paint();wake();renderStats();
+  toast('T'+(i+1)+' stopped.',()=>{t.acc=e;if(wasRun){t.t0=Date.now();t.run=true}if(!deskSet.includes(i))deskSet.push(i);save();paint();wake();renderStats()});
+}
 function closeDesk(fromNav){if(!deskOpen)return;if(!fromNav&&popView())return;deskOpen=false;deskFocus=null;setTimeout(carSync,0);$('#desk').hidden=true;document.body.style.overflow='';lastTouch=Date.now()}
 function deskCheck(){
   if(deskOpen||sheetOpen||!S.opt.desk||!S.timers.some(t=>t.run))return;
@@ -932,7 +962,7 @@ $('#dkedit').addEventListener('click',closeDesk);
   c.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY},{passive:true});
   c.addEventListener('pointerup',e=>{if(x0==null)return;const dx=e.clientX-x0,dy=e.clientY-y0;x0=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))carStep(dx<0?1:-1)});
   c.addEventListener('pointercancel',()=>{x0=null});})();
-$('#dkrows').addEventListener('click',e=>{const r=e.target.closest('.dr');if(!r)return;const i=+r.dataset.i;if(S.timers[i].ring){stopRing(i);return}deskFocus=deskFocus===i?null:i;paint()});
+$('#dkrows').addEventListener('click',e=>{const bt=e.target.closest('[data-act]');if(bt){deskAct(+bt.dataset.i,bt.dataset.act);return}const r=e.target.closest('.dr');if(!r)return;const i=+r.dataset.i;if(S.timers[i].ring){stopRing(i);return}deskFocus=deskFocus===i?null:i;paint()});
 $('#unlock').addEventListener('click',()=>{ensureAudio();keepAlive()});
 document.addEventListener('keydown',e=>{
   if(!sheetOpen)return;
