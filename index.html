@@ -126,6 +126,49 @@ h1{font:800 36px/1.05 var(--fui);margin:0}
 .panel>summary::after{content:'+';font-size:24px;color:var(--mute);font-weight:500}
 .panel[open]>summary::after{content:'−'}
 .tlabel{font-weight:800;margin:2px 0 10px}
+.stats{padding:14px 16px 16px}
+.st-top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px}
+.st-top h2{font-size:18px;font-weight:800;margin:0}
+.seg{display:flex;background:var(--soft);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;color:var(--mute);font-weight:700;font-size:13px;min-height:36px;padding:0 12px;border-radius:999px;font-family:inherit}
+.seg button[aria-pressed=true]{background:var(--body);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.st-today{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 4px;padding:12px 14px;border-radius:18px;background:var(--soft)}
+.st-k{font-size:13px;font-weight:700;color:var(--mute)}
+.st-v{font-size:28px;font-weight:800;line-height:1.15;color:var(--ink);font-variant-numeric:tabular-nums}
+.st-note{font-size:13px;color:var(--mute);margin-top:2px}
+.savebtn{flex:none;min-height:48px;min-width:96px;padding:0 20px;border-radius:999px;border:1.5px solid var(--acc);background:var(--acc);color:var(--onacc);font-weight:800;font-size:16px;font-family:inherit}
+.savebtn.done{background:transparent;color:var(--acc)}
+.savebtn:disabled:not(.done){opacity:.4}
+.savebtn.pulse{animation:pulse 1.1s ease-in-out 3}
+@keyframes pulse{50%{transform:scale(1.07);box-shadow:0 0 0 9px color-mix(in srgb,var(--acc) 22%,transparent)}}
+.chart{margin-top:8px}
+.chart svg,.tl svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .gl{stroke:var(--edge);stroke-width:1}
+.chart .yl,.chart .xl,.chart .vl,.tl .tk{fill:var(--mute);font-size:10.5px;font-family:inherit}
+.chart .xl.on,.chart .vl{fill:var(--ink);font-weight:800}
+.chart .bs,.tl .blk{fill:var(--acc)}
+.chart .bu,.tl .blku{fill:color-mix(in srgb,var(--acc) 36%,transparent)}
+.chart .hit{fill:transparent;cursor:pointer}
+.chart .selc{fill:var(--soft)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.tile{background:var(--soft);border-radius:14px;padding:10px}
+.tile b{display:block;font-size:17px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.tile span{display:block;font-size:12px;color:var(--mute);font-weight:600;line-height:1.25;margin-top:2px}
+.rep{margin-top:16px;border-top:1px solid var(--edge);padding-top:14px}
+.rep h3{margin:0;font-size:17px;font-weight:800;color:var(--ink)}
+.rsub{color:var(--mute);font-size:13px;margin-top:2px}
+.tl{margin:12px 0 2px}
+.tl .trk{fill:var(--soft)}
+.rrow{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--edge)}
+.rrow:last-child{border-bottom:0}
+.rn{flex:1;min-width:0}
+.rt{font-weight:700;color:var(--ink);overflow-wrap:anywhere}
+.rt b{color:var(--acc);margin-right:6px}
+.rtimes{font-size:13px;color:var(--mute);margin-top:2px}
+.rd{font-weight:800;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums;padding-top:1px}
+.rdel{flex:none;width:40px;height:40px;margin:-8px -10px -8px -4px;border:0;background:none;color:var(--mute);display:grid;place-items:center}
+.rdel svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rempty{color:var(--mute);font-size:14px;padding:10px 0 2px}
 .themes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 10px;padding-bottom:16px}
 .themes>div{display:flex;flex-direction:column;align-items:center;gap:5px}
 .sw-c{width:48px;height:48px;border-radius:50%;border:3px solid var(--body);box-shadow:0 0 0 1px var(--keyedge);position:relative;padding:0;display:block;cursor:pointer}
@@ -281,6 +324,14 @@ footer b{display:block;font:700 34px/1.1 var(--fhand);color:var(--ink);margin:2p
     <p class="hint" id="hint">Tap a timer to set its time. Tap a line on the board to write the task.</p>
   </main>
 
+  <section class="panel stats" id="stats" aria-labelledby="st-h">
+    <div class="st-top"><h2 id="st-h">Study hours</h2><div class="seg" role="group" aria-label="Graph range"><button type="button" data-rg="7" aria-pressed="true">7 days</button><button type="button" data-rg="30" aria-pressed="false">30 days</button></div></div>
+    <div class="st-today"><div><div class="st-k">Today</div><div class="st-v" id="st-v">0 min</div><div class="st-note" id="st-note"></div></div><button class="savebtn" id="b-save" type="button">Save</button></div>
+    <div class="chart" id="chart" role="img" aria-label="Hours studied each day"></div>
+    <div class="tiles" id="tiles"></div>
+    <div class="rep" id="rep" aria-live="polite"></div>
+  </section>
+
   <details class="panel" id="settings">
     <summary>Settings</summary>
     <div class="tlabel">Theme colour</div>
@@ -356,10 +407,10 @@ const KEY='anu-study-timer-v2',MAXMS=86399000,MAXN=50;
 let N=6,IDX=[];function setN(n){N=n;IDX=Array.from({length:n},(_,i)=>i)}setN(6);
 const $=s=>document.querySelector(s);
 function defT(){return {set:0,acc:0,run:false,t0:0,label:'',ring:false,ringAt:0,beepUntil:0,rep:0}}
-function defaults(){return {sel:0,hint:true,theme:{id:'pink',hex:'#ec4f9a'},timers:IDX.map(()=>defT()),strokes:[],opt:{sound:true,awake:true,desk:true,lock:true}}}
+function defaults(){return {log:{},runs:[],rg:7,sel:0,hint:true,theme:{id:'pink',hex:'#ec4f9a'},timers:IDX.map(()=>defT()),strokes:[],opt:{sound:true,awake:true,desk:true,lock:true}}}
 let S=defaults();
 try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&Array.isArray(o.timers)&&o.timers.length>=1){setN(Math.min(MAXN,Math.max(o.v>=3?1:6,o.timers.length)));const d=defaults();S=Object.assign(d,o);S.opt=Object.assign(defaults().opt,o.opt||{});S.timers=IDX.map(i=>Object.assign(defT(),o.timers[i]||{}));if(!Array.isArray(S.strokes))S.strokes=[];if(!(S.sel>=0&&S.sel<N))S.sel=0}}catch(e){}
-S.v=3;
+S.v=3;if(!S.log||typeof S.log!=='object'||Array.isArray(S.log))S.log={};if(!Array.isArray(S.runs))S.runs=[];
 
 let deskFocus=null,saveT=0,toastT=0,actx=null,wl=null,tool='pen',cur=null,sheetOpen=false,deskOpen=false,lastTouch=Date.now();
 let RE=[],RD=[],LN=[],LI=[];const IH=60;
@@ -536,18 +587,123 @@ function buildRows(){
 function build(){
   buildRows();
   $('#lines').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const i=+b.dataset.t,t=S.timers[i];t.done=!t.done;save();renderTicks();
-    if(t.done){try{navigator.vibrate&&navigator.vibrate(30)}catch(x){}const named=IDX.filter(k=>S.timers[k].label.trim());if(named.length&&named.every(k=>S.timers[k].done))toast('All done for today, Anu. Well done!')}});
+    if(t.done){try{navigator.vibrate&&navigator.vibrate(30)}catch(x){}const named=IDX.filter(k=>S.timers[k].label.trim());if(named.length&&named.every(k=>S.timers[k].done))allDone()}});
   [['#wh-h',23],['#wh-m',59]].forEach(([id,max])=>{$(id).innerHTML='<div class="wpad"></div>'+Array.from({length:max+1},(_,v)=>'<div class="wi" data-v="'+v+'">'+String(v).padStart(2,'0')+'</div>').join('')+'<div class="wpad"></div>'});
   $('#chips').innerHTML=[['5 min','5'],['10 min','10'],['25 min','25'],['45 min','45'],['1 hr','100'],['1½ hr','130'],['2 hr','200'],['3 hr','300'],['Count up','0']].map(c=>'<button class="chip" type="button" data-q="'+c[1]+'">'+c[0]+'</button>').join('');
 }
 
 function renderTicks(){LN.forEach((l,i)=>{const d=!!S.timers[i].done,b=l.querySelector('.tick');l.classList.toggle('done',d);b.classList.toggle('on',d);b.setAttribute('aria-pressed',String(d))})}
 function resetAll(){
-  const prev=JSON.stringify({timers:S.timers,strokes:S.strokes,sel:S.sel});
+  const prev=JSON.stringify({timers:S.timers,strokes:S.strokes,sel:S.sel,log:S.log,runs:S.runs});
+  const had=unsavedMs()>=60000;commitRuns();
   S.timers=IDX.map(()=>defT());S.strokes=[];S.sel=0;
   try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}
   LI.forEach(inp=>{inp.value=''});redraw();renderTicks();save();paint();wake();ringMsg();
-  toast('Fresh start! All timers, tasks and ticks are cleared.',()=>{const o=JSON.parse(prev);changeCount(()=>{S.timers=o.timers;S.strokes=o.strokes;S.sel=o.sel;setN(S.timers.length)},true)});
+  renderStats();
+  toast((had?'Study hours saved. ':'')+'Fresh start! All timers, tasks and ticks are cleared.',()=>{const o=JSON.parse(prev);S.log=o.log;S.runs=o.runs;changeCount(()=>{S.timers=o.timers;S.strokes=o.strokes;S.sel=o.sel;setN(S.timers.length)},true);renderStats()});
+}
+/* ---------- study hours: every timer run is recorded ---------- */
+const DAY0=4*3600000;
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function dayKey(ts){const d=new Date(ts-DAY0);return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())}
+function keyDate(k){const a=k.split('-').map(Number);return new Date(a[0],a[1]-1,a[2],12)}
+function shiftKey(k,n){const d=keyDate(k);d.setDate(d.getDate()+n);return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())}
+function fmtH(ms){const m=Math.round(ms/60000);if(m<60)return m+' min';const h=Math.floor(m/60),r=m%60;return h+(h===1?' hr':' hrs')+(r?' '+r+' min':'')}
+function fmtC(ms){return ms<3600000?Math.round(ms/60000)+' min':(Math.round(ms/360000)/10)+' hrs'}
+function fmtT(ts){return new Date(ts).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}).replace(/\s*([ap])\.?\s*m\.?/i,(x,a)=>' '+a.toLowerCase()+'m')}
+function niceDay(k){const t=dayKey(Date.now());if(k===t)return 'Today';if(k===shiftKey(t,-1))return 'Yesterday';return keyDate(k).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})}
+function capEnd(t,end){return Math.min(end,t.t0+Math.max(0,(t.set>0?t.set:MAXMS)-t.acc))}
+function logRun(i,end){const t=S.timers[i];if(!t||!t.run)return;const b=capEnd(t,end||Date.now());if(b-t.t0>=1000)S.runs.push({i,l:t.label.trim(),a:t.t0,b})}
+function liveRuns(){const now=Date.now(),out=[];IDX.forEach(i=>{const t=S.timers[i];if(t.run){const b=capEnd(t,now);if(b-t.t0>=1000)out.push({i,l:t.label.trim(),a:t.t0,b,u:1,live:1})}});return out}
+const sumMs=a=>a.reduce((x,r)=>x+(r.b-r.a),0),gk=r=>r.i+'|'+r.l;
+function unsavedMs(){return sumMs(S.runs)+sumMs(liveRuns())}
+function segsFor(k){return (S.log[k]||[]).concat(S.runs.map(r=>Object.assign({u:1},r)),liveRuns()).filter(r=>dayKey(r.a)===k)}
+function commitRuns(){
+  const now=Date.now();IDX.forEach(i=>{const t=S.timers[i];if(t.run){const e=el(t);logRun(i,now);t.acc=e;t.t0=now}});
+  const rs=S.runs;rs.forEach(r=>{const k=dayKey(r.a);(S.log[k]=S.log[k]||[]).push({i:r.i,l:r.l,a:r.a,b:r.b})});S.runs=[];return rs;
+}
+function saveDay(){
+  const rs=commitRuns();saveNow();
+  if(!rs.length){renderStats();toast('Nothing new to save yet.');return}
+  const k=dayKey(rs[rs.length-1].a),nd=niceDay(k);statSel=k;renderStats();
+  toast('Saved! '+fmtH(sumMs(segsFor(k)))+' studied '+(nd==='Today'||nd==='Yesterday'?nd.toLowerCase():'on '+nd)+'.');
+}
+function allDone(){
+  const k=dayKey(Date.now()),ms=sumMs(segsFor(k));
+  if(ms<60000){toast('All done for today, Anu. Well done!');return}
+  toast('All done, Anu! '+fmtH(ms)+' studied today. Tap Save to keep it.');
+  statSel=k;renderStats();
+  setTimeout(()=>{$('#stats').scrollIntoView({behavior:'smooth',block:'start'});const b=$('#b-save');b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse')},900);
+}
+function removeGroup(k,g){
+  const prev=JSON.stringify({log:S.log,runs:S.runs}),keep=r=>!(dayKey(r.a)===k&&gk(r)===g);
+  if(S.log[k]){S.log[k]=S.log[k].filter(keep);if(!S.log[k].length)delete S.log[k]}
+  S.runs=S.runs.filter(keep);saveNow();renderStats();
+  toast('Removed from '+niceDay(k)+'.',()=>{const o=JSON.parse(prev);S.log=o.log;S.runs=o.runs;saveNow();renderStats()});
+}
+let statSel=null,statSig='';
+function renderStats(){
+  const now=Date.now(),today=dayKey(now),n=S.rg===30?30:7;
+  if(!statSel)statSel=today;
+  const tMs=sumMs(segsFor(today)),uMs=unsavedMs(),running=IDX.some(i=>S.timers[i].run),b=$('#b-save');
+  $('#st-v').textContent=fmtH(tMs);
+  const saved=uMs<1000;b.disabled=saved;b.classList.toggle('done',saved&&tMs>0);b.textContent=saved&&tMs>0?'Saved ✓':'Save';
+  const uToday=sumMs(segsFor(today).filter(r=>r.u)),old=S.runs.filter(r=>dayKey(r.a)!==today);
+  $('#st-note').textContent=tMs<1000&&saved?'Start a timer and your study time adds up here':saved?'studied today · saved':uToday>=1000?(running?'studied today · timer running · not saved yet':'studied today · not saved yet'):'studied today · '+fmtH(sumMs(old))+' from '+niceDay(dayKey(old[0]?old[0].a:now)).toLowerCase()+' not saved yet';
+  document.querySelectorAll('[data-rg]').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.rg===n)));
+  const keys=[];for(let j=n-1;j>=0;j--)keys.push(shiftKey(today,-j));
+  if(!keys.includes(statSel)&&!S.log[statSel])statSel=today;
+  const rows=keys.map(k=>{const sg=segsFor(k),u=sumMs(sg.filter(r=>r.u)),t=sumMs(sg);return {k,s:t-u,u,t}});
+  drawChart(rows,today,n);
+  const tot=rows.reduce((a,r)=>a+r.t,0),days=rows.filter(r=>r.t>=60000).length;
+  const tile=(v,l)=>'<div class="tile"><b>'+v+'</b><span>'+l+'</span></div>';
+  $('#tiles').innerHTML=tile(fmtC(tot),'Total, last '+n+' days')+tile(days+' / '+n,'Days studied')+tile(days?fmtC(tot/days):'–','Average per study day');
+  $('#chart').setAttribute('aria-label','Hours studied each day, last '+n+' days: '+rows.filter(r=>r.t>=60000).map(r=>niceDay(r.k)+' '+fmtH(r.t)).join(', '));
+  drawReport(statSel);
+  statSig=statSign();
+}
+function statSign(){return Math.floor(unsavedMs()/60000)+'|'+S.runs.length+'|'+dayKey(Date.now())+'|'+IDX.filter(i=>S.timers[i].run).join(',')}
+function drawChart(rows,today,n){
+  const box=$('#chart'),W=Math.max(260,Math.round(box.clientWidth||320)),H=172,L=30,R=4,T=18,B=22,pw=W-L-R,ph=H-T-B;
+  const mx=Math.max(...rows.map(r=>r.t))/3600000,step=mx<=4?1:mx<=8?2:mx<=16?4:6,top=Math.max(2,Math.ceil(Math.max(mx,.01)/step)*step);
+  const y=h=>T+ph-h/top*ph,band=pw/n,bw=n<=7?Math.min(band*.58,32):Math.max(band-2,2);
+  const bar=(x,yy,w,h,r)=>{r=Math.min(r,w/2,h);return 'M'+x+','+(yy+h)+'V'+(yy+r)+'Q'+x+','+yy+' '+(x+r)+','+yy+'H'+(x+w-r)+'Q'+(x+w)+','+yy+' '+(x+w)+','+(yy+r)+'V'+(yy+h)+'Z'};
+  let g='';
+  for(let v=0;v<=top;v+=step)g+='<line class="gl" x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'"/><text class="yl" x="'+(L-6)+'" y="'+(y(v)+3.5)+'" text-anchor="end">'+v+'h</text>';
+  rows.forEach((r,j)=>{
+    const cx=L+band*j,x=cx+(band-bw)/2,on=r.k===statSel;
+    if(on)g+='<rect class="selc" x="'+(cx+1)+'" y="'+(T-14)+'" width="'+(band-2)+'" height="'+(ph+14)+'" rx="6"/>';
+    const hs=r.s/3600000/top*ph,hu=r.u/3600000/top*ph,rad=n<=7?4:2;
+    if(hs>.5)g+='<path class="bs" d="'+bar(x,y(0)-hs,bw,hs,hu>.5?0:rad)+'"/>';
+    if(hu>.5){const yb=y(0)-hs-(hs>.5?2:0);g+='<path class="bu" d="'+bar(x,yb-hu,bw,hu,rad)+'"/>'}
+    if(on&&r.t>=60000)g+='<text class="vl" x="'+(cx+band/2)+'" y="'+(y(0)-hs-hu-(hs>.5&&hu>.5?2:0)-5)+'" text-anchor="middle">'+fmtC(r.t).replace(' hrs','h').replace(' min','m')+'</text>';
+    let lab='';
+    if(n<=7)lab=r.k===today?'Today':keyDate(r.k).toLocaleDateString('en-IN',{weekday:'short'});
+    else if((n-1-j)%5===0)lab=r.k===today?'Today':String(keyDate(r.k).getDate());
+    if(lab)g+='<text class="xl'+(on?' on':'')+'" x="'+Math.min(W-R-12,Math.max(L+10,cx+band/2))+'" y="'+(H-6)+'" text-anchor="middle">'+lab+'</text>';
+    g+='<rect class="hit" data-k="'+r.k+'" x="'+cx+'" y="0" width="'+band+'" height="'+H+'"><title>'+niceDay(r.k)+': '+fmtH(r.t)+'</title></rect>';
+  });
+  box.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" aria-hidden="true">'+g+'</svg>';
+}
+function drawReport(k){
+  const sg=segsFor(k).sort((p,q)=>p.a-q.a),tot=sumMs(sg),box=$('#rep');
+  let h='<h3>'+(k===dayKey(Date.now())?'Today':niceDay(k))+' · '+fmtH(tot)+'</h3><div class="rsub">'+keyDate(k).toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})+(sg.some(r=>r.u)?' · includes time not saved yet':'')+'</div>';
+  if(!sg.length){box.innerHTML=h+'<div class="rempty">No study time for this day yet. Tap a bar to see another day.</div>';return}
+  const b0=keyDate(k);b0.setHours(0,0,0,0);const base=b0.getTime();let h0=6,h1=24;
+  sg.forEach(r=>{h0=Math.min(h0,Math.floor((r.a-base)/3600000));h1=Math.max(h1,Math.ceil((r.b-base)/3600000))});h0=Math.max(4,h0);h1=Math.min(28,Math.max(h1,h0+6));
+  const W=320,P=6,x=ts=>P+Math.max(0,Math.min(1,(ts-base-h0*3600000)/((h1-h0)*3600000)))*(W-2*P);
+  let t='<rect class="trk" x="'+P+'" y="2" width="'+(W-2*P)+'" height="18" rx="9"/>';
+  sg.forEach(r=>{const xa=x(r.a),w=Math.max(2.5,x(r.b)-xa);t+='<rect class="'+(r.u?'blku':'blk')+'" x="'+xa+'" y="2" width="'+w+'" height="18" rx="3"/>'});
+  for(let hr=Math.ceil(h0/3)*3;hr<=h1;hr+=3){const hh=hr%24,lab=(hh%12||12)+(hh<12?'a':'p');t+='<text class="tk" x="'+Math.min(W-P-6,Math.max(P+6,x(base+hr*3600000)))+'" y="34" text-anchor="middle">'+lab+'</text>'}
+  h+='<div class="tl"><svg viewBox="0 0 '+W+' 38" aria-hidden="true">'+t+'</svg></div>';
+  const groups=[],by={};
+  sg.forEach(r=>{const key=gk(r);if(!by[key]){by[key]={i:r.i,l:r.l,key,segs:[]};groups.push(by[key])}const gs=by[key].segs,last=gs[gs.length-1];if(last&&r.a-last.b<120000){last.b=Math.max(last.b,r.b);last.live=last.live||r.live}else gs.push({a:r.a,b:r.b,live:r.live})});
+  groups.forEach(gr=>{
+    const ms=gr.segs.reduce((a,r)=>a+(r.b-r.a),0),times=gr.segs.map(r=>fmtT(r.a)+' – '+(r.live?'now':fmtT(r.b))).join(', '),canDel=sg.some(r=>gk(r)===gr.key&&!r.live);
+    h+='<div class="rrow"><div class="rn"><div class="rt"><b>T'+(gr.i+1)+'</b>'+esc(gr.l||'No task name')+'</div><div class="rtimes">'+times+'</div></div><div class="rd">'+fmtH(ms)+'</div>'+
+      (canDel?'<button class="rdel" type="button" data-del="'+esc(gr.key)+'" aria-label="Remove T'+(gr.i+1)+' from this day"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>':'')+'</div>';
+  });
+  box.innerHTML=h;
 }
 function changeCount(fn,noScale){
   const h0=board.getBoundingClientRect().height;fn();buildRows();renderTicks();
@@ -563,7 +719,8 @@ function addTimer(){
 }
 function removeTimer(){
   if(N<=1){toast('You need at least one timer.');return}
-  const i=N-1,t=S.timers[i],keep=JSON.stringify(t),busy=t.run||t.ring||t.acc>0||t.set>0||!!t.label.trim()||!!t.done;
+  const i=N-1,t=S.timers[i];if(t.run){const e=el(t),now=Date.now();logRun(i,now);t.acc=e;t.t0=now}
+  const keep=JSON.stringify(t),busy=t.run||t.ring||t.acc>0||t.set>0||!!t.label.trim()||!!t.done;
   if(t.ring){try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}}
   changeCount(()=>{S.timers.pop();setN(S.timers.length);if(S.sel>=N)S.sel=N-1;if(deskFocus!=null&&deskFocus>=N)deskFocus=null});
   try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}
@@ -596,7 +753,7 @@ function statusOf(i){
 function paint(){
   S.timers.forEach((t,i)=>{
     if(t.run&&t.set>0&&el(t)>=t.set)finishTimer(i);
-    else if(t.run&&t.set===0&&el(t)>=MAXMS){t.acc=MAXMS;t.run=false;save()}
+    else if(t.run&&t.set===0&&el(t)>=MAXMS){logRun(i);t.acc=MAXMS;t.run=false;save()}
     const v=val(t),[ds,u1,u2]=digitsOf(t.set>0?Math.ceil(v/1000):Math.floor(v/1000));
     const R=RE[i];setDigits(R,ds,u1,u2);
     R.row.classList.toggle('run',t.run);R.row.classList.toggle('ring',t.ring);R.row.classList.toggle('sel',S.sel===i);
@@ -614,10 +771,11 @@ function paint(){
   carSync();
   updUnlock();
   follow();
+  if(statSign()!==statSig)renderStats();
 }
 function startT(i){const t=S.timers[i];if(t.run)return;if(t.set>0&&el(t)>=t.set)t.acc=0;if(t.set===0&&t.acc>=MAXMS)t.acc=0;t.ring=false;t.t0=Date.now();t.run=true}
-function pauseT(i){const t=S.timers[i];if(t.run){t.acc=el(t);t.run=false}}
-function finishTimer(i){const t=S.timers[i];t.run=false;t.acc=t.set;t.ring=true;t.ringAt=Date.now();t.beepUntil=t.ringAt+120000;t.rep=0;saveNow();vib();ringMsg();wake()}
+function pauseT(i){const t=S.timers[i];if(t.run){logRun(i);t.acc=el(t);t.run=false}}
+function finishTimer(i){const t=S.timers[i];logRun(i);t.run=false;t.acc=t.set;t.ring=true;t.ringAt=Date.now();t.beepUntil=t.ringAt+120000;t.rep=0;saveNow();vib();ringMsg();wake()}
 function ringMsg(){
   const r=IDX.filter(i=>S.timers[i].ring);
   const m=r.length?r.map(i=>'T'+(i+1)+(tlabel(i)?' '+tlabel(i):'')).join(' and ')+(r.length>1?' are':' is')+' done!':'';
@@ -706,7 +864,7 @@ function padApply(go){
   ensureAudio();
   const i=S.sel,t=S.timers[i],min=pickMin();
   if(t.ring)stopRing(i);
-  t.run=false;t.acc=0;t.ring=false;t.set=min*60000;
+  logRun(i);t.run=false;t.acc=0;t.ring=false;t.set=min*60000;
   if(go)startT(i);
   S.hint=false;$('#hint').hidden=true;
   save();closeSheet();paint();wake();
@@ -741,10 +899,17 @@ function setMarker(on){board.classList.toggle('draw',on);$('#tools').hidden=!on;
 $('#b-set').addEventListener('click',()=>openSheet(S.sel));
 $('#b-theme').addEventListener('click',()=>{const d=$('#settings');d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})});
 $('#b-go').addEventListener('click',toggleGo);
-$('#b-reset').addEventListener('click',()=>{const i=S.sel,t=S.timers[i];if(t.ring){stopRing(i);return}if(!t.run&&!t.acc){toast('T'+(i+1)+' is already at the start');return}t.run=false;t.acc=0;save();paint();wake();toast('T'+(i+1)+' reset')});
+$('#b-reset').addEventListener('click',()=>{const i=S.sel,t=S.timers[i];if(t.ring){stopRing(i);return}if(!t.run&&!t.acc){toast('T'+(i+1)+' is already at the start');return}logRun(i);t.run=false;t.acc=0;save();paint();wake();toast('T'+(i+1)+' reset')});
 $('#b-draw').addEventListener('click',()=>setMarker(!board.classList.contains('draw')));
 $('#b-desk').addEventListener('click',openDesk);
 $('#b-all').addEventListener('click',resetAll);
+$('#b-save').addEventListener('click',saveDay);
+$('#stats').addEventListener('click',e=>{
+  const rg=e.target.closest('[data-rg]');if(rg){S.rg=+rg.dataset.rg;save();renderStats();return}
+  const hit=e.target.closest('[data-k]');if(hit){statSel=hit.dataset.k;renderStats();return}
+  const del=e.target.closest('[data-del]');if(del)removeGroup(statSel,del.dataset.del);
+});
+addEventListener('resize',()=>{clearTimeout(window.__rs);window.__rs=setTimeout(renderStats,150)});
 $('#b-plus').addEventListener('click',addTimer);
 $('#b-minus').addEventListener('click',removeTimer);
 $('#mdone').addEventListener('click',()=>setMarker(false));
@@ -783,7 +948,7 @@ try{if(history.state&&history.state.anu)history.replaceState(null,'')}catch(e){}
 function clock(){const c=new Date().toLocaleString('en-IN',{weekday:'short',hour:'2-digit',minute:'2-digit'});$('#clock').textContent=c;$('#dkclock').textContent=c}
 
 /* ---------- start ---------- */
-build();renderTicks();buildThemes();applyTheme();buildFonts();applyFont();
+build();renderTicks();buildThemes();applyTheme();buildFonts();applyFont();renderStats();
 const t0=Date.now(),refreshWelcome=welcome();loadQuotes().then(()=>{if(Date.now()-t0<1100)refreshWelcome();carSync()});
 $('#hint').hidden=!S.hint;
 paint();clock();ringMsg();
