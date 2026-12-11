@@ -139,6 +139,20 @@ h1{font:800 36px/1.05 var(--fui);margin:0}
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;justify-content:center}
 .chip{flex:none;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--keyedge);background:var(--body);font-weight:700;font-size:15px;color:var(--ink);white-space:nowrap}
 .chip.on{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.pcs{display:flex;align-items:center;gap:6px;padding:0 4px;flex-basis:100%;justify-content:center}
+.pc{width:34px;height:34px;border-radius:50%;padding:0;border:3px solid var(--body);box-shadow:0 0 0 1px var(--keyedge);flex:none;transition:transform .15s}
+.pc.on{box-shadow:0 0 0 2.5px var(--ink);transform:scale(1.08)}
+.pad{position:fixed;top:calc(env(safe-area-inset-top) + 10px);bottom:calc(env(safe-area-inset-bottom) + 10px);width:calc((100vw - 520px)/2 - 18px);z-index:3;display:none;flex-direction:column;background:var(--board);border-radius:22px;box-shadow:0 0 0 1px var(--rule),0 8px 24px rgba(0,0,0,.07);overflow:hidden}
+#padL{left:max(10px,env(safe-area-inset-left))}#padR{right:max(10px,env(safe-area-inset-right))}
+@media (orientation:landscape) and (min-width:800px){.pad{display:flex}}
+.pad-h{display:flex;align-items:center;justify-content:space-between;padding:4px 4px 0 14px;min-height:42px;font:700 14px var(--fui);color:var(--mute)}
+.pad-x{width:42px;height:42px;border:0;background:none;color:var(--mute);display:grid;place-items:center;border-radius:50%;padding:0}
+.pad-x svg.i{width:19px;height:19px}
+.pad-x:active{background:var(--soft)}
+.pad-w{flex:1;min-height:0;position:relative;background-image:repeating-linear-gradient(to bottom,transparent 0 35px,var(--rule) 35px 36px)}
+.pad-cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.pad-c{display:flex;justify-content:center;gap:6px;padding:6px 18px 12px;flex-wrap:wrap;flex:0 0 auto}
+.pad-c .pc{width:26px;height:26px;border-width:2px}
 .hint{font-size:14px;color:var(--mute);margin:12px 6px 0;text-align:center;text-wrap:balance}
 
 .panel{margin-top:16px;background:var(--body);border:1px solid var(--edge);border-radius:22px;padding:4px 16px}
@@ -376,6 +390,7 @@ footer b{display:block;font:700 34px/1.1 var(--fhand);color:var(--ink);margin:2p
       <button class="chip" type="button" data-tool="eraser">Eraser</button>
       <button class="chip" type="button" id="wipe">Wipe drawing</button>
       <button class="chip" type="button" id="mdone">Done</button>
+      <div class="pcs" role="group" aria-label="Pen colour"></div>
     </div>
     <p class="hint" id="hint">Tap a timer to set its time. Tap a line on the board to write the task.</p>
   </main>
@@ -460,6 +475,8 @@ footer b{display:block;font:700 34px/1.1 var(--fhand);color:var(--ink);margin:2p
   </div>
 </div>
 <div class="edge" id="edge" aria-hidden="true"></div>
+<div class="pad" id="padL" aria-label="Notes, left side"><div class="pad-h"><span>Notes</span><button class="pad-x" type="button" data-wipe="L" aria-label="Wipe these notes"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button></div><div class="pad-w"><canvas class="pad-cv" data-pad="L"></canvas></div><div class="pad-c pcs" role="group" aria-label="Pen colour"></div></div>
+<div class="pad" id="padR" aria-label="Notes, right side"><div class="pad-h"><span>Notes</span><button class="pad-x" type="button" data-wipe="R" aria-label="Wipe these notes"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button></div><div class="pad-w"><canvas class="pad-cv" data-pad="R"></canvas></div><div class="pad-c pcs" role="group" aria-label="Pen colour"></div></div>
 <div class="mnote" id="mnote" role="status" aria-live="polite" hidden></div>
 <div class="toast" id="toast" hidden role="status"></div>
 
@@ -469,10 +486,10 @@ const KEY='anu-study-timer-v2',MAXMS=86399000,MAXN=50;
 let N=6,IDX=[];function setN(n){N=n;IDX=Array.from({length:n},(_,i)=>i)}setN(6);
 const $=s=>document.querySelector(s);
 function defT(){return {set:0,acc:0,run:false,t0:0,label:'',ring:false,ringAt:0,beepUntil:0,rep:0}}
-function defaults(){return {log:{},runs:[],rg:7,sel:0,hint:true,theme:{id:'pink',hex:'#ec4f9a'},timers:IDX.map(()=>defT()),strokes:[],opt:{sound:true,awake:true,desk:true,lock:true,cards:true,cardSec:60}}}
+function defaults(){return {penC:'#1d2b52',pads:{L:[],R:[]},log:{},runs:[],rg:7,sel:0,hint:true,theme:{id:'pink',hex:'#ec4f9a'},timers:IDX.map(()=>defT()),strokes:[],opt:{sound:true,awake:true,desk:true,lock:true,cards:true,cardSec:60}}}
 let S=defaults();
 try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&Array.isArray(o.timers)&&o.timers.length>=1){setN(Math.min(MAXN,Math.max(o.v>=3?1:6,o.timers.length)));const d=defaults();S=Object.assign(d,o);S.opt=Object.assign(defaults().opt,o.opt||{});S.timers=IDX.map(i=>Object.assign(defT(),o.timers[i]||{}));if(!Array.isArray(S.strokes))S.strokes=[];if(!(S.sel>=0&&S.sel<N))S.sel=0}}catch(e){}
-S.v=3;if(!S.log||typeof S.log!=='object'||Array.isArray(S.log))S.log={};if(!Array.isArray(S.runs))S.runs=[];
+S.v=3;if(!S.pads||typeof S.pads!=='object')S.pads={L:[],R:[]};['L','R'].forEach(k=>{if(!Array.isArray(S.pads[k]))S.pads[k]=[]});if(!S.log||typeof S.log!=='object'||Array.isArray(S.log))S.log={};if(!Array.isArray(S.runs))S.runs=[];
 
 let deskSet=[],deskFocus=null,saveT=0,toastT=0,actx=null,wl=null,tool='pen',cur=null,sheetOpen=false,deskOpen=false,lastTouch=Date.now();
 let RE=[],RD=[],LN=[],LI=[];const IH=60;
@@ -659,13 +676,13 @@ function build(){
 
 function renderTicks(){LN.forEach((l,i)=>{const d=!!S.timers[i].done,b=l.querySelector('.tick');l.classList.toggle('done',d);b.classList.toggle('on',d);b.setAttribute('aria-pressed',String(d))})}
 function resetAll(){
-  const prev=JSON.stringify({timers:S.timers,strokes:S.strokes,sel:S.sel,log:S.log,runs:S.runs});
+  const prev=JSON.stringify({timers:S.timers,strokes:S.strokes,sel:S.sel,log:S.log,runs:S.runs,pads:S.pads});
   const had=unsavedMs()>=60000;commitRuns();
-  S.timers=IDX.map(()=>defT());S.strokes=[];S.sel=0;
+  S.timers=IDX.map(()=>defT());S.strokes=[];S.sel=0;S.pads={L:[],R:[]};Object.values(PADS).forEach(P=>P.draw());
   try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}
   LI.forEach(inp=>{inp.value=''});redraw();renderTicks();save();paint();wake();ringMsg();
   renderStats();
-  toast((had?'Study hours saved. ':'')+'Fresh start! All timers, tasks and ticks are cleared.',()=>{const o=JSON.parse(prev);S.log=o.log;S.runs=o.runs;changeCount(()=>{S.timers=o.timers;S.strokes=o.strokes;S.sel=o.sel;setN(S.timers.length)},true);renderStats()});
+  toast((had?'Study hours saved. ':'')+'Fresh start! All timers, tasks and ticks are cleared.',()=>{const o=JSON.parse(prev);S.log=o.log;S.runs=o.runs;S.pads=o.pads||{L:[],R:[]};Object.values(PADS).forEach(P=>P.draw());changeCount(()=>{S.timers=o.timers;S.strokes=o.strokes;S.sel=o.sel;setN(S.timers.length)},true);renderStats()});
 }
 /* ---------- study hours: every timer run is recorded ---------- */
 const DAY0=4*3600000;
@@ -792,7 +809,7 @@ function closeNote(go){
 function changeCount(fn,noScale){
   const h0=board.getBoundingClientRect().height;fn();buildRows();renderTicks();
   const h1=board.getBoundingClientRect().height;
-  if(!noScale&&h0&&h1&&Math.abs(h0-h1)>1){const k=h0/h1;S.strokes.forEach(st=>st.forEach(p=>{p[1]=Math.round(p[1]*k*1e4)/1e4}))}
+  if(!noScale&&h0&&h1&&Math.abs(h0-h1)>1){const k=h0/h1;S.strokes.forEach(st=>spts(st).forEach(p=>{p[1]=Math.round(p[1]*k*1e4)/1e4}))}
   cvSize();saveNow();paint();ringMsg();wake();updFade();
 }
 function addTimer(){
@@ -976,22 +993,25 @@ function padApply(go){
 const board=$('#board'),cv=$('#cv'),cx=cv.getContext('2d'),face=$('.face');
 ['touchstart','touchmove','wheel'].forEach(ev=>face.addEventListener(ev,()=>{userAt=Date.now()},{passive:true}));
 face.addEventListener('scroll',()=>{if(Date.now()>progUntil)userAt=Date.now();updFade()},{passive:true});
-function pen(){const d=window.devicePixelRatio||1;cx.lineCap='round';cx.lineJoin='round';cx.strokeStyle='#1d2b52';cx.lineWidth=2.8*d}
-function drawStroke(st){const w=cv.width,h=cv.height;cx.beginPath();st.forEach((p,k)=>{if(k)cx.lineTo(p[0]*w,p[1]*h);else cx.moveTo(p[0]*w,p[1]*h)});if(st.length===1)cx.lineTo(st[0][0]*w+.5,st[0][1]*h+.5);cx.stroke()}
-function redraw(){cx.clearRect(0,0,cv.width,cv.height);pen();S.strokes.forEach(drawStroke)}
+const INK='#1d2b52',PENS=[['#1d2b52','Dark blue'],['#ffffff','White'],['#ec4f9a','Pink'],['#e5484d','Red'],['#2f6fe0','Blue'],['#16a34a','Green'],['#f59e0b','Orange']];
+const spts=st=>Array.isArray(st)?st:st.p,scol=st=>Array.isArray(st)?INK:(st.c||INK);
+function pen(c,x,cxx){const d=window.devicePixelRatio||1,g=cxx||cx;g.lineCap='round';g.lineJoin='round';g.strokeStyle=c||INK;g.lineWidth=2.8*d}
+function strokeOn(g,cv_,st){const w=cv_.width,h=cv_.height,P=spts(st);pen(scol(st),0,g);g.beginPath();P.forEach((p,k)=>{if(k)g.lineTo(p[0]*w,p[1]*h);else g.moveTo(p[0]*w,p[1]*h)});if(P.length===1)g.lineTo(P[0][0]*w+.5,P[0][1]*h+.5);g.stroke()}
+function drawStroke(st){strokeOn(cx,cv,st)}
+function redraw(){cx.clearRect(0,0,cv.width,cv.height);S.strokes.forEach(drawStroke)}
 function cvSize(){const r=board.getBoundingClientRect(),d=window.devicePixelRatio||1,w=Math.round(r.width*d),h=Math.round(r.height*d);if(!w||!h)return;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}redraw()}
 const ptOf=e=>{const r=cv.getBoundingClientRect();return [Math.round((e.clientX-r.left)/r.width*1e4)/1e4,Math.round((e.clientY-r.top)/r.height*1e4)/1e4]};
-const totalPts=()=>S.strokes.reduce((n,s)=>n+s.length,0);
-function eraseAt(e){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,n=S.strokes.length;S.strokes=S.strokes.filter(st=>!st.some(p=>Math.hypot(p[0]*r.width-x,p[1]*r.height-y)<16));if(S.strokes.length!==n)redraw()}
+const totalPts=()=>S.strokes.reduce((n,s)=>n+spts(s).length,0);
+function eraseAt(e){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,n=S.strokes.length;S.strokes=S.strokes.filter(st=>!spts(st).some(p=>Math.hypot(p[0]*r.width-x,p[1]*r.height-y)<16));if(S.strokes.length!==n)redraw()}
 cv.addEventListener('pointerdown',e=>{
   if(!board.classList.contains('draw'))return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}
-  if(tool==='pen'){if(totalPts()>8000){toast('The board is full. Wipe some drawing first.');return}cur=[ptOf(e)];S.strokes.push(cur);redraw()}else{cur='erase';eraseAt(e)}
+  if(tool==='pen'){if(totalPts()>8000){toast('The board is full. Wipe some drawing first.');return}cur=[ptOf(e)];S.strokes.push({c:S.penC||INK,p:cur});redraw()}else{cur='erase';eraseAt(e)}
 });
 cv.addEventListener('pointermove',e=>{
   if(!cur)return;e.preventDefault();
   if(cur==='erase'){eraseAt(e);return}
   const p=ptOf(e),l=cur[cur.length-1];if(Math.abs(p[0]-l[0])+Math.abs(p[1]-l[1])<.004)return;
-  cur.push(p);const w=cv.width,h=cv.height;pen();cx.beginPath();cx.moveTo(l[0]*w,l[1]*h);cx.lineTo(p[0]*w,p[1]*h);cx.stroke();
+  cur.push(p);const w=cv.width,h=cv.height;pen(S.penC);cx.beginPath();cx.moveTo(l[0]*w,l[1]*h);cx.lineTo(p[0]*w,p[1]*h);cx.stroke();
 });
 ['pointerup','pointercancel'].forEach(ev=>cv.addEventListener(ev,()=>{if(cur){cur=null;save()}}));
 function setMarker(on){board.classList.toggle('draw',on);$('#tools').hidden=!on;const k=$('#b-draw');k.classList.toggle('on',on);k.setAttribute('aria-pressed',String(on));if(on){const ae=document.activeElement;if(ae&&ae.blur)ae.blur()}}
@@ -1015,6 +1035,30 @@ addEventListener('resize',()=>{clearTimeout(window.__rs);window.__rs=setTimeout(
 $('#b-plus').addEventListener('click',addTimer);
 $('#b-minus').addEventListener('click',removeTimer);
 $('#mdone').addEventListener('click',()=>setMarker(false));
+function buildPens(){
+  const html=PENS.map(([c,n])=>'<button class="pc" type="button" data-pc="'+c+'" style="background:'+c+'" aria-label="'+n+' pen"></button>').join('');
+  document.querySelectorAll('.pcs').forEach(g=>{g.innerHTML=html});markPens();
+}
+function markPens(){document.querySelectorAll('[data-pc]').forEach(b=>{const on=b.dataset.pc===(S.penC||INK);b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pc]');if(!b)return;S.penC=b.dataset.pc;save();markPens();if(board.classList.contains('draw')){tool='pen';document.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('on',x.dataset.tool==='pen'))}});
+buildPens();
+/* side notepads (landscape) */
+const PADS={};
+document.querySelectorAll('.pad-cv').forEach(c=>{
+  const k=c.dataset.pad,g=c.getContext('2d'),P={c,g,cur:null};PADS[k]=P;
+  P.size=()=>{const r=c.getBoundingClientRect(),d=window.devicePixelRatio||1,w=Math.round(r.width*d),h=Math.round(r.height*d);if(!w||!h)return;if(c.width!==w||c.height!==h){c.width=w;c.height=h}P.draw()};
+  P.draw=()=>{g.clearRect(0,0,c.width,c.height);S.pads[k].forEach(st=>strokeOn(g,c,st))};
+  const pt=e=>{const r=c.getBoundingClientRect();return [Math.round((e.clientX-r.left)/r.width*1e4)/1e4,Math.round((e.clientY-r.top)/r.height*1e4)/1e4]};
+  c.addEventListener('pointerdown',e=>{e.preventDefault();try{c.setPointerCapture(e.pointerId)}catch(x){}
+    if(S.pads[k].reduce((n,s)=>n+s.p.length,0)>6000){toast('These notes are full. Wipe them first.');return}
+    P.cur=[pt(e)];S.pads[k].push({c:S.penC||INK,p:P.cur});P.draw()});
+  c.addEventListener('pointermove',e=>{if(!P.cur)return;e.preventDefault();const p=pt(e),l=P.cur[P.cur.length-1];if(Math.abs(p[0]-l[0])+Math.abs(p[1]-l[1])<.006)return;
+    P.cur.push(p);pen(S.penC,0,g);g.beginPath();g.moveTo(l[0]*c.width,l[1]*c.height);g.lineTo(p[0]*c.width,p[1]*c.height);g.stroke()});
+  ['pointerup','pointercancel'].forEach(ev=>c.addEventListener(ev,()=>{if(P.cur){P.cur=null;save()}}));
+  new ResizeObserver(()=>P.size()).observe(c);
+});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-wipe]');if(!b)return;const k=b.dataset.wipe;if(!S.pads[k].length)return;
+  const keep=S.pads[k];S.pads[k]=[];PADS[k].draw();save();toast('Notes wiped.',()=>{S.pads[k]=keep;PADS[k].draw();save()})});
 $('#wipe').addEventListener('click',()=>{if(!S.strokes.length)return;S.strokes=[];redraw();save();toast('Drawing wiped')});
 document.querySelectorAll('[data-tool]').forEach(b=>b.addEventListener('click',()=>{tool=b.dataset.tool;document.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('on',x===b))}));
 $('#lcd').addEventListener('click',e=>{const r=e.target.closest('.row');if(!r)return;const i=+r.dataset.i;ensureAudio();if(S.timers[i].ring){stopRing(i);return}openSheet(i)});
