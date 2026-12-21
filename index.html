@@ -706,7 +706,7 @@ function resetAll(){
   toast((had?'Study hours saved. ':'')+'Fresh start! All timers, tasks and ticks are cleared.',()=>{const o=JSON.parse(prev);S.log=o.log;S.runs=o.runs;S.pads=o.pads||{L:[],R:[]};Object.values(PADS).forEach(P=>P.draw());changeCount(()=>{S.timers=o.timers;S.strokes=o.strokes;S.sel=o.sel;setN(S.timers.length)},true);renderStats()});
 }
 /* ---------- study hours: every timer run is recorded ---------- */
-const DAY0=4*3600000;
+const DAY0=0;
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function dayKey(ts){const d=new Date(ts-DAY0);return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())}
 function keyDate(k){const a=k.split('-').map(Number);return new Date(a[0],a[1]-1,a[2],12)}
@@ -794,7 +794,7 @@ function drawReport(k){
   let h='<h3>'+(k===dayKey(Date.now())?'Today':niceDay(k))+' · '+fmtH(tot)+'</h3><div class="rsub">'+keyDate(k).toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})+(sg.some(r=>r.u)?' · includes the timer that is still running':'')+'</div>';
   if(!sg.length){box.innerHTML=h+'<div class="rempty">No study time for this day yet. Tap a bar to see another day.</div>';return}
   const b0=keyDate(k);b0.setHours(0,0,0,0);const base=b0.getTime();let h0=6,h1=24;
-  sg.forEach(r=>{h0=Math.min(h0,Math.floor((r.a-base)/3600000));h1=Math.max(h1,Math.ceil((r.b-base)/3600000))});h0=Math.max(4,h0);h1=Math.min(28,Math.max(h1,h0+6));
+  sg.forEach(r=>{h0=Math.min(h0,Math.floor((r.a-base)/3600000));h1=Math.max(h1,Math.ceil((r.b-base)/3600000))});h0=Math.max(0,h0);h1=Math.min(28,Math.max(h1,h0+6));
   const W=320,P=6,x=ts=>P+Math.max(0,Math.min(1,(ts-base-h0*3600000)/((h1-h0)*3600000)))*(W-2*P);
   let t='<rect class="trk" x="'+P+'" y="2" width="'+(W-2*P)+'" height="18" rx="9"/>';
   sg.forEach(r=>{const xa=x(r.a),w=Math.max(2.5,x(r.b)-xa);t+='<rect class="'+(r.u?'blku':'blk')+'" x="'+xa+'" y="2" width="'+w+'" height="18" rx="3"/>'});
@@ -1131,6 +1131,7 @@ markCardSec();
 function clock(){const c=new Date().toLocaleString('en-IN',{weekday:'short',hour:'2-digit',minute:'2-digit'});$('#clock').textContent=c;$('#dkclock').textContent=c}
 
 /* ---------- start ---------- */
+try{if(S.dk!==0){const all=[];Object.values(S.log).forEach(a=>{if(Array.isArray(a))a.forEach(r=>{if(r&&r.a&&r.b)all.push(r)})});S.log={};all.sort((x,y)=>x.a-y.a).forEach(r=>{const k=dayKey(r.a);(S.log[k]=S.log[k]||[]).push(r)});S.dk=0;saveNow()}}catch(e){}
 try{if(S.runs.length){S.runs.forEach(r=>{if(r&&r.a&&r.b){const k=dayKey(r.a);(S.log[k]=S.log[k]||[]).push({i:r.i,l:r.l||'',a:r.a,b:r.b})}});S.runs=[];saveNow()}}catch(e){S.runs=[]}
 build();renderTicks();buildThemes();applyTheme();buildFonts();applyFont();renderStats();
 const t0=Date.now(),refreshWelcome=welcome();loadQuotes().then(()=>{if(Date.now()-t0<1100)refreshWelcome();carSync()});
